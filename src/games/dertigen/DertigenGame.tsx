@@ -100,7 +100,10 @@ export function DertigenGame({ players }: GameProps) {
         <p className="lead">{t.collected(state.collected)}</p>
         <div className="stage">{lastThrow}</div>
         {o?.kind === 'target' ? (
-          <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
+          <>
+            <p className="note-strong">{t.targetSum(o.overshoot, o.collected, o.overshoot)}</p>
+            <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
+          </>
         ) : (
           <p className="note">{t.targetRule(state.target!, nextName)}</p>
         )}

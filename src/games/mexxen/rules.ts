@@ -117,6 +117,7 @@ export function reduce(s: State, a: Action): State {
     case 'hold':
       // One die at most; tapping the held die again lets it go.
       if (s.phase !== 'turn' || !s.dice || s.holdUsed || (a.index !== 0 && a.index !== 1)) return s
+      if (s.dice[a.index] > 2) return s // only a 1 or a 2 may stay on the table
       return { ...s, held: s.held === a.index ? null : a.index }
     case 'stop':
       if (s.phase !== 'turn' || s.throwsThisTurn === 0 || !s.dice) return s

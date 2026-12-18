@@ -148,8 +148,8 @@ describe('mexxen hold one die', () => {
   })
 
   it('the next player may hold again', () => {
-    const s = play(init(P3), roll(4, 1), hold(1), roll(5, 6), stop, roll(3, 2), hold(0))
+    const s = play(init(P3), roll(4, 1), hold(1), roll(5, 6), stop, roll(3, 2), hold(1))
     expect(s.turn).toBe(1)
-    expect(s.held).toBe(0)
+    expect(s.held).toBe(1)
   })
 })

@@ -16,22 +16,23 @@ House rules as played in the Drinking Games app (checked 2026-12-18). Six dice, 
 | --- | --- |
 | Under 30 | You drink the difference. 26 means 4 sips. Up to 24 sips. |
 | Exactly 30 | Nothing happens. |
-| Over 30 | The overshoot is your **target number** (34 means target 4). Go to the target throw. |
+| Over 30 | The overshoot is your **target number** (34 means target 4). The next player drinks the overshoot straight away, then you go for the target throw. |
 
 ## The target throw (over 30)
 1. Throw all 6 dice again.
 2. Keep every die that shows the target number. Throw the rest.
 3. Keep going as long as each throw hits at least one target, until a throw hits none or all 6 are kept.
-4. **The next player drinks 1 sip for every target die you collected.** If the first throw hits nothing, they drink 0.
+4. **Every target die you collect adds the target number** to the next player's sips. If the first throw hits nothing, they drink just the overshoot.
+
+Next player drinks: **overshoot + target dice × target**.
 5. The next player then takes their normal turn.
 
 ## Example
-Ann totals 33: target 3. She throws two 3s, then one more 3, then none. Bob drinks 3 sips, then it's Bob's turn.
+Ann totals 33: target 3, so Bob already drinks 3. She throws two 3s, then one more 3, then none: 3 dice × 3 = 9 more. Bob drinks 12 sips, then it's Bob's turn.
 
 ## How other groups play it (online research, 2026-12-18)
-Our version is lighter than the classic. Differences found:
-- **Over 30, the overshoot also goes to the next player** (drinkspel.nl): 32 means the next player gets 2 straight away, before the target throw.
-- **Target dice count times the target** (drinkspel.nl): 4 dice of target 2 = 8, not 4. PartyStart says the target dice "count double". We count 1 sip per die.
+We follow drinkspel.nl for the over-30 scoring (adopted 2026-12-18): overshoot plus target dice times the target. Other differences found:
+- **Target dice "count double"** (PartyStart), without saying how.
 - **All 6 target dice:** drinkspel.nl lets you continue with the next number (e.g. all 2s, then go for 3s).
 - **Exactly 30:** drinkspel.nl gives the thrower 5 penalty points; PartyStart says nothing or everyone drinks 1.
 - **Points instead of sips** (drinkspel.nl): penalty points are kept on paper, 10 points = 1 glass.

@@ -4,7 +4,7 @@ export const DICE = 6
 export type Outcome =
   | { kind: 'under'; drinker: number; sips: number }
   | { kind: 'exact' }
-  | { kind: 'target'; drinker: number; sips: number }
+  | { kind: 'target'; drinker: number; sips: number; overshoot: number; collected: number }
 
 export type State = {
   players: string[]
@@ -62,7 +62,15 @@ export function reduce(s: State, a: Action): State {
       const next = { ...s, rolled: a.dice, collected: s.collected + hits, targetLeft: s.targetLeft - hits }
       if (hits > 0 && next.targetLeft > 0) return next
       const drinker = (s.turn + 1) % s.players.length
-      return { ...next, needsRoll: false, phase: 'result', outcome: { kind: 'target', drinker, sips: next.collected } }
+      // The next player drinks the overshoot, plus every target die times the target.
+      const target = s.target!
+      const sips = target + next.collected * target
+      return {
+        ...next,
+        needsRoll: false,
+        phase: 'result',
+        outcome: { kind: 'target', drinker, sips, overshoot: target, collected: next.collected },
+      }
     }
     case 'keep': {
       if (s.phase !== 'collect' || s.needsRoll) return s

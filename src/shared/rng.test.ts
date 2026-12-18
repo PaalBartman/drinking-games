@@ -14,10 +14,10 @@ describe('rng', () => {
     expect(dice.every((d) => d >= 1 && d <= 6)).toBe(true)
   })
 
-  it('makeDeck has 52 cards, 4 of each 2..14', () => {
+  it('makeDeck has 52 cards, 4 of each 1..13 (ace low)', () => {
     const deck = makeDeck()
     expect(deck).toHaveLength(52)
-    for (let v = 2; v <= 14; v++) expect(deck.filter((c) => c === v)).toHaveLength(4)
+    for (let v = 1; v <= 13; v++) expect(deck.filter((c) => c === v)).toHaveLength(4)
   })
 
   it('shuffle keeps the multiset and does not mutate', () => {

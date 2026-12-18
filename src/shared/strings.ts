@@ -27,7 +27,7 @@ export const s = {
   remove: (name: string) => `Remove ${name}`,
   die: (v: number) => `Die showing ${v}`,
   kept: 'kept',
-  card: (v: number) => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' })[v] ?? String(v),
+  card: (v: number) => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[v] ?? String(v),
   cardName: (v: number) =>
-    ({ 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' })[v] ?? String(v),
+    ({ 1: 'Ace', 11: 'Jack', 12: 'Queen', 13: 'King' })[v] ?? String(v),
 }

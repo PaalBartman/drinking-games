@@ -135,7 +135,7 @@ export function MexxenGame({ players }: GameProps) {
                 key={`${n}-${i}`}
                 value={d}
                 selected={state.held === i}
-                onToggle={state.holdUsed ? undefined : () => dispatch({ type: 'hold', index: i as 0 | 1 })}
+                onToggle={state.holdUsed || d > 2 ? undefined : () => dispatch({ type: 'hold', index: i as 0 | 1 })}
               />
             ))
           ) : (

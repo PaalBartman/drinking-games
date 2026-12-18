@@ -12,7 +12,8 @@ export const t = {
   over: (sum: number) => `${sum}. Over 30!`,
   target: 'Target',
   targetRule: (target: number, next: string) =>
-    `Throw every die. Each ${target} is kept. Keep going while you hit one. ${next} drinks one sip per ${target}.`,
+    `${next} already drinks ${target}. Throw every die: each ${target} is kept and adds ${target} more. Keep going while you hit one.`,
+  targetSum: (over: number, n: number, target: number) => `${over} over 30 + ${n} × ${target} = ${over + n * target}`,
   collected: (n: number) => `Collected: ${n}`,
   nextTurn: 'Next turn',
   keptLabel: 'Set aside',

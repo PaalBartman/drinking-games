@@ -34,7 +34,7 @@ describe('fuck the dealer', () => {
 
   it('hint says higher or lower correctly', () => {
     expect(reduce(init(P3, [9]), g(5)).hint).toBe('higher')
-    expect(reduce(init(P3, [9]), g(14)).hint).toBe('lower')
+    expect(reduce(init(P3, [9]), g(13)).hint).toBe('lower')
   })
 
   it('3 misses in a row pass the deck to the next player', () => {
@@ -71,8 +71,8 @@ describe('fuck the dealer', () => {
     const s = play(init(P3, [9, 9, 9, 9, 3]), g(9), next, g(9), next, g(9), next, g(9), next)
     expect(s.played[9]).toBe(4)
     expect(reduce(s, g(9))).toBe(s)
-    expect(reduce(s, g(1))).toBe(s)
-    expect(reduce(s, g(15))).toBe(s)
+    expect(reduce(s, g(0))).toBe(s)
+    expect(reduce(s, g(14))).toBe(s)
     expect(reduce(s, next)).toBe(s)
   })
 

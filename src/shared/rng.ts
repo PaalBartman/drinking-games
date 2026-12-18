@@ -5,9 +5,9 @@ export const rollDie = (rng: Rng): number => 1 + Math.floor(rng() * 6)
 export const rollDice = (n: number, rng: Rng): number[] =>
   Array.from({ length: n }, () => rollDie(rng))
 
-/** 52 card values: four each of 2..14 (ace high = 14). Suits don't matter. */
+/** 52 card values: four each of 1..13 (ace low = 1). Suits don't matter. */
 export const makeDeck = (): number[] =>
-  Array.from({ length: 52 }, (_, i) => 2 + Math.floor(i / 4))
+  Array.from({ length: 52 }, (_, i) => 1 + Math.floor(i / 4))
 
 export function shuffle<T>(arr: readonly T[], rng: Rng): T[] {
   const out = arr.slice()

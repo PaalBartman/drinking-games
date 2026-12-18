@@ -24,7 +24,7 @@ Order: 32 < 41 < … < 65 < 100 < 200 < … < 600 < MEXX!
 6. When everyone has thrown, the round is over.
 
 ## Leaving a die on the table
-- After a throw, tap one die to leave it on the table; the next throw rolls only the other die.
+- After a throw, you may leave a die showing **1 or 2** on the table; the next throw rolls only the other die. Other numbers can't stay.
 - **Once per turn.** Tap the kept die again before throwing to change your mind.
 
 ## 31: hand out a sip
@@ -53,8 +53,8 @@ Order: 32 < 41 < … < 65 < 100 < 200 < … < 600 < MEXX!
 
 ## How other groups play it (online research, 2026-12-18)
 Our scoring, MEXX!, the 31 rule and the first-player max match the common Dutch rules. Differences found:
-- **Which die you may leave:** drinkspel.nl and the Fandom wiki allow leaving only a **1 or a 2** (once), never from a MEXX!. We allow any die. The Game Room lets you rethrow one die, showing the other.
-- **Knight (ridder):** drinkspel.nl has the knight drink **half a glass** for every hundred **except 100**. The knight title passes when someone else throws 100, without the old knight drinking for it. We use 1 sip per double, and 100 by someone else also costs the old knight a sip.
+- **Which die you may leave:** we follow drinkspel.nl and the Fandom wiki: only a 1 or a 2, once (adopted 2026-12-18). The Game Room lets you keep any one die.
+- **Knight (ridder):** drinkspel.nl has the knight drink **half a glass** for every hundred **except 100**, and the title passes on 100 without the old knight drinking. We keep Bart's own rule: every double including 1-1, 1 sip.
 - **Ties for lowest:** drinkspel.nl and Fandom have the tied players throw again (one die, or an extra round, doubled on a new tie). We let all of them drink.
 - **MEXX! penalty:** drinkspel.nl adds 1 extra per MEXX!; Fandom and The Game Room raise the stake. We double, and Bart confirmed we keep it that way (2026-12-18).
 - **Max throws:** Fandom says everyone gets 3 unless the first player throws MEXX! early; drinkspel.nl gives everyone 3. We follow the first player's count (The Game Room).

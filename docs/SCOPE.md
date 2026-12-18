@@ -33,3 +33,10 @@ Not in v1: multi-phone join (code/QR, Supabase later), accounts, other languages
 - Mexxen: only Mex on players' counted (final) throws doubles the sips. Ties for lowest: all tied drink; the first tied player in seat order starts next round. If everyone ties, everyone drinks.
 - FTD: new dealer = the player after the current dealer in seat order; guessing restarts with the player after the new dealer. Second guess is not restricted, but the hint is shown big. Values whose 4 cards are all played are greyed out.
 - Dertigen: the player who drinks the target dice still takes their own normal turn next. Turn order = seat order.
+
+## Rule changes adopted by Bart from online research (2026-12-18)
+- Mexxen: only a die showing 1 or 2 may be left on the table (once per turn).
+- Fuck the Dealer: ace is low (A = 1 ... K = 13).
+- Dertigen over 30: the next player drinks the overshoot plus (target dice collected x target).
+- Kept as is: MEXX! doubling; Bart's knight rule (every double incl. 1-1, 1 sip).
+See src/games/<game>/HANDBOOK.md for the full rules per game.

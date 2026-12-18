@@ -38,7 +38,7 @@ describe('dertigen', () => {
     expect(s.outcome).toEqual({ kind: 'exact' })
   })
 
-  it('33: target 3, hits accumulate until a miss, next player drinks', () => {
+  it('33: target 3, hits accumulate until a miss; next player drinks 3 + 3 x 3', () => {
     let s = play(init(P3), roll(6, 6, 6, 5, 5, 5), all)
     expect(s.phase).toBe('target')
     expect(s.target).toBe(3)
@@ -47,19 +47,19 @@ describe('dertigen', () => {
     expect(s.targetLeft).toBe(4)
     expect(reduce(s, roll(3, 3, 3, 3, 3, 3))).toBe(s) // must roll 4
     s = play(s, roll(3, 1, 1, 1), roll(1, 1, 1))
-    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 3 })
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 12, overshoot: 3, collected: 3 })
   })
 
-  it('first target roll with 0 hits: next player drinks 0', () => {
+  it('first target roll with 0 hits: next player still drinks the overshoot', () => {
     const s = play(init(P3), roll(6, 6, 6, 6, 6, 6), all, roll(1, 2, 3, 4, 5, 5))
     expect(s.target).toBe(6)
-    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 0 })
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6, overshoot: 6, collected: 0 })
   })
 
   it('stops when all 6 dice are kept', () => {
     const s = play(init(P3), roll(6, 6, 6, 6, 6, 1), all, roll(1, 1, 1, 1, 1, 1))
     expect(s.target).toBe(1)
-    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6 })
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 7, overshoot: 1, collected: 6 })
   })
 
   it('drinker and turn wrap around', () => {
@@ -83,7 +83,7 @@ describe('dertigen', () => {
     expect(t.phase).toBe('target')
     expect(reduce(t, keep(0))).toBe(t)
     const r = reduce(t, roll(4, 4, 4, 4, 4, 4))
-    expect(r.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6 })
+    expect(r.outcome).toEqual({ kind: 'target', drinker: 1, sips: 28, overshoot: 4, collected: 6 })
     expect(reduce(r, roll(4))).toBe(r)
     expect(reduce(r, keep(0))).toBe(r)
   })
@@ -94,6 +94,6 @@ describe('dertigen', () => {
     expect(s.phase).toBe('target')
     expect(s.collected).toBe(5)
     s = reduce(s, roll(1))
-    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6 })
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 7, overshoot: 1, collected: 6 })
   })
 })

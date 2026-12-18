@@ -6,7 +6,7 @@ House rules as played in the Drinking Games app (checked 2026-12-18). The app de
 - 2 or more players. One standard 52-card deck (the app deals it). Suits don't matter.
 
 ## Card values
-2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · J (11) · Q (12) · K (13) · A (14). **Aces are high.**
+A (1) · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · J (11) · Q (12) · K (13). **Aces are low.**
 
 ## How a turn works
 1. One player is the **dealer** and holds the deck. The player after the dealer guesses first.
@@ -35,7 +35,7 @@ Ann deals. Bob guesses 5, the card is higher; he guesses Q, the card is 9: Bob d
 
 ## How other groups play it (online research, 2026-12-18)
 Our rules match the most common version. Differences found:
-- **Ace low:** TOZ and A Little Bit Human count the ace as 1 (low). We play ace high (14).
+- **Ace low:** we follow TOZ and A Little Bit Human: the ace is 1 (adopted 2026-12-18). Some groups play ace high (14).
 - **Higher amounts:** the Davis LocalWiki version has the dealer drink 10 / 5 instead of 4 / 2.
 - **Three guesses:** BeerGoggleGames gives a third guess where you also name the suit; wrong then is a fixed 2 sips.
 - **"Dumbass rule":** guessing a value whose 4 cards are all showing costs 5 sips (TOZ, some groups). The app simply blocks those values.

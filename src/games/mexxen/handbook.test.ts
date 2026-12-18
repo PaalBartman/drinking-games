@@ -82,8 +82,8 @@ describe('handbook: leaving a die on the table', () => {
     expect(s.dice).toEqual([6, 6])
   })
   it('the next player can keep a die again', () => {
-    const s = play(init(ABC), roll(4, 1), hold(1), roll(5, 6), stop, roll(4, 1), hold(0))
-    expect(s.held).toBe(0)
+    const s = play(init(ABC), roll(4, 1), hold(1), roll(5, 6), stop, roll(4, 1), hold(1))
+    expect(s.held).toBe(1)
   })
 })
 
@@ -196,5 +196,12 @@ describe('handbook: the knight', () => {
   it('the knight stays knight in the next round', () => {
     const s = play(init(ABC), roll(1, 1), stop, roll(6, 5), roll(4, 2), next)
     expect(s.knight).toBe(0)
+  })
+
+  it('only a 1 or a 2 can be left on the table', () => {
+    const s = play(init(ABC), roll(6, 4))
+    expect(reduce(s, hold(0))).toBe(s)
+    expect(reduce(s, hold(1))).toBe(s)
+    expect(play(init(ABC), roll(5, 2), hold(1)).held).toBe(1)
   })
 })
