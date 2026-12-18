@@ -1,0 +1,26 @@
+import { s } from '../shared/strings'
+import { games } from './registry'
+
+export function Home({ playerCount, onPick, onPlayers }: { playerCount: number; onPick: (id: string) => void; onPlayers: () => void }) {
+  return (
+    <section className="home">
+      <h1 className="app-title">{s.appName}</h1>
+      <p className="lead">{s.homeLead}</p>
+      <ul className="tiles">
+        {games.map(({ meta }) => (
+          <li key={meta.id}>
+            <button className="tile" onClick={() => onPick(meta.id)}>
+              <span className="tile-title">{meta.title}</span>
+              <span className="tile-text">{meta.tile}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="bottom">
+        <button className="btn" onClick={onPlayers}>
+          {s.players(playerCount)}
+        </button>
+      </div>
+    </section>
+  )
+}
