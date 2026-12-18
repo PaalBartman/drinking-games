@@ -18,6 +18,8 @@ afterEach(() => {
 describe('game smoke tests', () => {
   it('Mexxen: one round, lowest drinks', async () => {
     const user = userEvent.setup()
+    let clock = 0
+    vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000)) // throws are seconds apart, not double taps
     const r = vi.spyOn(Math, 'random')
     // Ann 3,1 = 31; Bob 6,5; Cat 6,5
     for (const v of [0.4, 0, 0.9, 0.7, 0.9, 0.7]) r.mockReturnValueOnce(v)
@@ -36,6 +38,14 @@ describe('game smoke tests', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Ann drinks 1 sip')
     await user.click(btn('Next round'))
     expect(screen.getByRole('heading', { name: 'Ann' })).toBeInTheDocument()
+  })
+
+  it('Mexxen: a double tap on Throw counts as one throw', async () => {
+    const user = userEvent.setup()
+    render(<MexxenGame players={players} onExit={() => {}} />)
+    await user.click(btn("I'm ready"))
+    await user.dblClick(btn('Throw'))
+    expect(screen.getByText(/2 of 3/i)).toBeInTheDocument()
   })
 
   it('Fuck the Dealer: right first time, dealer drinks 4', async () => {

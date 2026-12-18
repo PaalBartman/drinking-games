@@ -90,7 +90,7 @@ function Played({ state, onGuess }: { state: State; onGuess?: (value: number) =>
             key={v}
             type="button"
             className={`value${full ? ' is-full' : ''}`}
-            disabled={!onGuess || full}
+            disabled={!onGuess || full || (state.phase === 'guess2' && v === state.firstGuess)}
             aria-label={t.valueLabel(s.cardName(v), n)}
             onClick={() => onGuess?.(v)}
           >

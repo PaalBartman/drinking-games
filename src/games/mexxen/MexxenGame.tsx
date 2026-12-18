@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react'
+import { useReducer, useRef, useState } from 'react'
 import { Die } from '../../shared/Die'
 import { DrinkCallout } from '../../shared/DrinkCallout'
 import { PassPhone } from '../../shared/PassPhone'
@@ -11,6 +11,14 @@ export function MexxenGame({ players }: GameProps) {
   const [state, dispatch] = useReducer(reduce, players, init)
   const [round, setRound] = useState(0)
   const [ready, setReady] = useState('')
+  const lastRoll = useRef(0)
+  const roll = () => {
+    // A double tap must not count as two throws.
+    const now = Date.now()
+    if (now - lastRoll.current < 600) return
+    lastRoll.current = now
+    dispatch({ type: 'roll', dice: rollDice(2, Math.random) as [number, number] })
+  }
   const key = `${round}:${state.results.length}`
   const last = state.results[state.results.length - 1]
 
@@ -75,7 +83,7 @@ export function MexxenGame({ players }: GameProps) {
             {t.stop}
           </button>
         )}
-        <button className="btn btn-primary" onClick={() => dispatch({ type: 'roll', dice: rollDice(2, Math.random) as [number, number] })}>
+        <button className="btn btn-primary" onClick={roll}>
           {n > 0 ? t.throwAgain : t.throw}
         </button>
       </div>

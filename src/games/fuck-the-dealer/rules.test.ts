@@ -126,4 +126,9 @@ describe('fuck the dealer', () => {
     expect(reduce(s, g(2))).toBe(s)
     expect(reduce(s, g(9)).outcome).toMatchObject({ kind: 'second', drinker: 0, sips: 2 })
   })
+
+  it('repeating the first guess as the second guess is ignored (double tap)', () => {
+    const s = reduce(init(P3, [9, 2]), g(5))
+    expect(reduce(s, g(5))).toBe(s)
+  })
 })

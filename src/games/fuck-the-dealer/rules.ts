@@ -82,5 +82,6 @@ export function reduce(s: State, a: Action): State {
     if (a.value === card) return resolve(s, 'first', a.value)
     return { ...s, phase: 'guess2', firstGuess: a.value, hint: card > a.value ? 'higher' : 'lower' }
   }
+  if (a.value === s.firstGuess) return s // same value twice is a double tap, not a guess
   return resolve(s, a.value === card ? 'second' : 'miss', a.value)
 }
