@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import { init, reduce } from './rules'
+import type { Action, State } from './rules'
+
+const roll = (...dice: number[]): Action => ({ type: 'roll', dice })
+const keep = (...indices: number[]): Action => ({ type: 'keep', indices })
+const play = (s: State, ...actions: Action[]) => actions.reduce(reduce, s)
+const P3 = ['Ann', 'Bob', 'Cat']
+const all = keep(0, 1, 2, 3, 4, 5)
+
+describe('dertigen', () => {
+  it('rejects keeping zero dice, duplicates and bad indices', () => {
+    const s = reduce(init(P3), roll(1, 2, 3, 4, 5, 6))
+    expect(reduce(s, keep())).toBe(s)
+    expect(reduce(s, keep(0, 0))).toBe(s)
+    expect(reduce(s, keep(6))).toBe(s)
+  })
+
+  it('rejects wrong-length rolls and rolling when not needed', () => {
+    const s0 = init(P3)
+    expect(reduce(s0, roll(1, 2, 3))).toBe(s0)
+    expect(reduce(s0, roll(1, 2, 3, 4, 5, 7))).toBe(s0)
+    expect(reduce(s0, keep(0))).toBe(s0)
+    const s1 = reduce(s0, roll(1, 2, 3, 4, 5, 6))
+    expect(reduce(s1, roll(1, 2, 3, 4, 5, 6))).toBe(s1)
+    const s2 = reduce(s1, keep(0, 1))
+    expect(reduce(s2, roll(1, 2, 3, 4, 5, 6))).toBe(s2)
+    expect(reduce(s2, roll(1, 2, 3, 4)).rolled).toHaveLength(4)
+  })
+
+  it('sum 25: thrower drinks 5', () => {
+    const s = play(init(P3), roll(5, 5, 5, 5, 4, 1), all)
+    expect(s.outcome).toEqual({ kind: 'under', drinker: 0, sips: 5 })
+  })
+
+  it('exactly 30: nobody drinks', () => {
+    const s = play(init(P3), roll(5, 5, 5, 5, 5, 5), all)
+    expect(s.outcome).toEqual({ kind: 'exact' })
+  })
+
+  it('33: target 3, hits accumulate until a miss, next player drinks', () => {
+    let s = play(init(P3), roll(6, 6, 6, 5, 5, 5), all)
+    expect(s.phase).toBe('target')
+    expect(s.target).toBe(3)
+    s = reduce(s, roll(3, 3, 1, 2, 4, 5))
+    expect(s.collected).toBe(2)
+    expect(s.targetLeft).toBe(4)
+    expect(reduce(s, roll(3, 3, 3, 3, 3, 3))).toBe(s) // must roll 4
+    s = play(s, roll(3, 1, 1, 1), roll(1, 1, 1))
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 3 })
+  })
+
+  it('first target roll with 0 hits: next player drinks 0', () => {
+    const s = play(init(P3), roll(6, 6, 6, 6, 6, 6), all, roll(1, 2, 3, 4, 5, 5))
+    expect(s.target).toBe(6)
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 0 })
+  })
+
+  it('stops when all 6 dice are kept', () => {
+    const s = play(init(P3), roll(6, 6, 6, 6, 6, 1), all, roll(1, 1, 1, 1, 1, 1))
+    expect(s.target).toBe(1)
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6 })
+  })
+
+  it('drinker and turn wrap around', () => {
+    let s = init(P3, 2)
+    s = play(s, roll(6, 6, 6, 6, 6, 1), all, roll(2, 2, 2, 2, 2, 2))
+    expect(s.outcome).toMatchObject({ drinker: 0 })
+    s = reduce(s, { type: 'next' })
+    expect(s.turn).toBe(0)
+    expect(s.phase).toBe('collect')
+  })
+
+  it('six single-die keeps work', () => {
+    let s = init(P3)
+    for (let n = 6; n >= 1; n--) s = play(s, roll(...Array(n).fill(5)), keep(0))
+    expect(s.keptValues).toEqual([5, 5, 5, 5, 5, 5])
+    expect(s.outcome).toEqual({ kind: 'exact' })
+  })
+})
