@@ -110,3 +110,31 @@ describe('mexxen round', () => {
     expect(s.outcome).toEqual({ losers: [2], sips: 2 })
   })
 })
+
+describe('mexxen hold one die', () => {
+  const hold = (index: 0 | 1): Action => ({ type: 'hold', index })
+
+  it('a held die stays; only the other is rolled', () => {
+    const s = play(init(P3), roll(3, 2), hold(1), roll(6, 4))
+    expect(s.dice).toEqual([6, 2])
+    expect(s.held).toBe(null) // choose again after every throw
+  })
+
+  it('holding the 2 of a 3-2 and rolling a 1 is Mex and ends the turn', () => {
+    const s = play(init(P3), roll(3, 2), hold(1), roll(1, 5))
+    expect(s.turn).toBe(1)
+    expect(s.results[0].score).toBe(MEX)
+  })
+
+  it('only one die can be held; tapping it again releases it', () => {
+    let s = play(init(P3), roll(3, 2), hold(0), hold(1))
+    expect(s.held).toBe(1)
+    s = reduce(s, hold(1))
+    expect(s.held).toBe(null)
+  })
+
+  it('hold before the first throw is rejected', () => {
+    const s = init(P3)
+    expect(reduce(s, hold(0))).toBe(s)
+  })
+})

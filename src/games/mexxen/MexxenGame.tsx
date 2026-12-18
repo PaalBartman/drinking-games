@@ -73,9 +73,21 @@ export function MexxenGame({ players }: GameProps) {
       {state.turn === 0 && <p className="note">{t.firstSets}</p>}
       <div className="stage">
         <div className="dice-row dice-big">
-          {state.dice ? state.dice.map((d, i) => <Die key={`${n}-${i}`} value={d} />) : <p className="placeholder">{t.noThrow}</p>}
+          {state.dice ? (
+            state.dice.map((d, i) => (
+              <Die
+                key={`${n}-${i}`}
+                value={d}
+                selected={state.held === i}
+                onToggle={() => dispatch({ type: 'hold', index: i as 0 | 1 })}
+              />
+            ))
+          ) : (
+            <p className="placeholder">{t.noThrow}</p>
+          )}
         </div>
         {state.dice && <p className="big-label">{label(score(...state.dice))}</p>}
+        {state.dice && <p className="note">{state.held === null ? t.holdHint : t.holding}</p>}
       </div>
       <div className="bottom">
         {n > 0 && (

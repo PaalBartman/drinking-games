@@ -13,4 +13,6 @@ export const t = {
   mexDoubles: (n: number) => `${n} Mex thrown: sips doubled ${n === 1 ? 'once' : `${n} times`}`,
   nextRound: 'Next round',
   noThrow: 'Tap Throw',
+  holdHint: 'Tap a die to leave it on the table',
+  holding: 'That die stays. Only the other one rolls',
 }

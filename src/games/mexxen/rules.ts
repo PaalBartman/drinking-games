@@ -22,12 +22,18 @@ export type State = {
   throwsThisTurn: number
   maxThrows: number
   dice: [number, number] | null
+  /** Index of the die left on the table for the next throw, if any. */
+  held: 0 | 1 | null
   results: Result[]
   phase: 'turn' | 'roundOver'
   outcome: Outcome | null
 }
 
-export type Action = { type: 'roll'; dice: [number, number] } | { type: 'stop' } | { type: 'nextRound' }
+export type Action =
+  | { type: 'roll'; dice: [number, number] }
+  | { type: 'hold'; index: 0 | 1 }
+  | { type: 'stop' }
+  | { type: 'nextRound' }
 
 export const FIRST_MAX = 3
 
@@ -41,6 +47,7 @@ export function init(players: string[], starter = 0): State {
     throwsThisTurn: 0,
     maxThrows: FIRST_MAX,
     dice: null,
+    held: null,
     results: [],
     phase: 'turn',
     outcome: null,
@@ -53,7 +60,7 @@ function endTurn(s: State): State {
   const dice = s.dice!
   const results = [...s.results, { seat: s.order[s.turn], dice, score: score(dice[0], dice[1]) }]
   const maxThrows = s.turn === 0 ? s.throwsThisTurn : s.maxThrows
-  const base = { ...s, results, maxThrows, throwsThisTurn: 0, dice: null, turn: s.turn + 1 }
+  const base = { ...s, results, maxThrows, throwsThisTurn: 0, dice: null, held: null, turn: s.turn + 1 }
   if (base.turn < s.order.length) return base
   const low = Math.min(...results.map((r) => r.score))
   const losers = results.filter((r) => r.score === low).map((r) => r.seat).sort((a, b) => a - b)
@@ -66,10 +73,17 @@ export function reduce(s: State, a: Action): State {
     case 'roll': {
       if (s.phase !== 'turn' || s.throwsThisTurn >= s.maxThrows) return s
       if (a.dice.length !== 2 || !a.dice.every(isDie)) return s
-      const next = { ...s, dice: a.dice, throwsThisTurn: s.throwsThisTurn + 1 }
-      const mex = score(a.dice[0], a.dice[1]) === MEX
+      // A held die stays on the table; only the other die is rolled.
+      const dice: [number, number] =
+        s.held === null || !s.dice ? a.dice : s.held === 0 ? [s.dice[0], a.dice[1]] : [a.dice[0], s.dice[1]]
+      const next = { ...s, dice, held: null, throwsThisTurn: s.throwsThisTurn + 1 }
+      const mex = score(dice[0], dice[1]) === MEX
       return mex || next.throwsThisTurn >= s.maxThrows ? endTurn(next) : next
     }
+    case 'hold':
+      // One die at most; tapping the held die again lets it go.
+      if (s.phase !== 'turn' || !s.dice || (a.index !== 0 && a.index !== 1)) return s
+      return { ...s, held: s.held === a.index ? null : a.index }
     case 'stop':
       if (s.phase !== 'turn' || s.throwsThisTurn === 0) return s
       return endTurn(s)
