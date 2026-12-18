@@ -8,7 +8,7 @@ export type Outcome =
   | { kind: 'under'; drinker: number; sips: number }
   | { kind: 'dive'; giver: number; sips: number }
   | { kind: 'exact' }
-  | { kind: 'target'; drinker: number; sips: number; overshoot: number; collected: number }
+  | { kind: 'target'; drinker: number; sips: number; overshoot: number; collected: number; collectedValues: number[] }
 
 export type State = {
   players: string[]
@@ -18,14 +18,20 @@ export type State = {
   needsRoll: boolean
   keptValues: number[]
   target: number | null
+  overshoot: number
   targetLeft: number
   collected: number
+  /** Every saved target die, by value (a power-up moves on to the next number). */
+  collectedValues: number[]
+  /** The last throw saved all six dice, so the target went up by one. */
+  poweredUp: boolean
   outcome: Outcome | null
 }
 
 export type Action =
   | { type: 'roll'; dice: number[] }
   | { type: 'keep'; indices: number[] }
+  | { type: 'stop' }
   | { type: 'next' }
 
 export function init(players: string[], turn = 0): State {
@@ -37,8 +43,11 @@ export function init(players: string[], turn = 0): State {
     needsRoll: true,
     keptValues: [],
     target: null,
+    overshoot: 0,
     targetLeft: 0,
     collected: 0,
+    collectedValues: [],
+    poweredUp: false,
     outcome: null,
   }
 }
@@ -55,7 +64,25 @@ function finishCollect(s: State): State {
     return { ...s, phase: 'result', outcome: { kind: 'dive', giver: s.turn, sips: (DIVE - total) * DIVE_FACTOR } }
   if (total < GOAL) return { ...s, phase: 'result', outcome: { kind: 'under', drinker: s.turn, sips: GOAL - total } }
   if (total === GOAL) return { ...s, phase: 'result', outcome: { kind: 'exact' } }
-  return { ...s, phase: 'target', target: total - GOAL, targetLeft: DICE, collected: 0, needsRoll: true }
+  return { ...s, phase: 'target', target: total - GOAL, overshoot: total - GOAL, targetLeft: DICE, collected: 0, collectedValues: [], needsRoll: true }
+}
+
+/** The next player drinks the overshoot, plus the value of every saved target die. */
+function endHunt(s: State): State {
+  return {
+    ...s,
+    needsRoll: false,
+    phase: 'result',
+    poweredUp: false,
+    outcome: {
+      kind: 'target',
+      drinker: (s.turn + 1) % s.players.length,
+      sips: s.overshoot + sum(s.collectedValues),
+      overshoot: s.overshoot,
+      collected: s.collected,
+      collectedValues: s.collectedValues,
+    },
+  }
 }
 
 export function reduce(s: State, a: Action): State {
@@ -64,20 +91,25 @@ export function reduce(s: State, a: Action): State {
       if (s.phase === 'result' || !s.needsRoll) return s
       if (a.dice.length !== diceToRoll(s) || !a.dice.every(isDie)) return s
       if (s.phase === 'collect') return { ...s, rolled: a.dice, needsRoll: false }
-      const hits = a.dice.filter((d) => d === s.target).length
-      const next = { ...s, rolled: a.dice, collected: s.collected + hits, targetLeft: s.targetLeft - hits }
-      if (hits > 0 && next.targetLeft > 0) return next
-      const drinker = (s.turn + 1) % s.players.length
-      // The next player drinks the overshoot, plus every target die times the target.
       const target = s.target!
-      const sips = target + next.collected * target
-      return {
-        ...next,
-        needsRoll: false,
-        phase: 'result',
-        outcome: { kind: 'target', drinker, sips, overshoot: target, collected: next.collected },
+      const hits = a.dice.filter((d) => d === target).length
+      const next = {
+        ...s,
+        rolled: a.dice,
+        poweredUp: false,
+        collected: s.collected + hits,
+        collectedValues: [...s.collectedValues, ...Array<number>(hits).fill(target)],
+        targetLeft: s.targetLeft - hits,
       }
+      if (hits > 0 && next.targetLeft > 0) return next
+      // Power-up: all six saved, so go on saving the next number up with all six dice.
+      if (next.targetLeft === 0 && target < 6) return { ...next, target: target + 1, targetLeft: DICE, poweredUp: true }
+      return endHunt(next)
     }
+    case 'stop':
+      // The thrower may end the hunt at any moment, even before the first target throw.
+      if (s.phase !== 'target') return s
+      return endHunt(s)
     case 'keep': {
       if (s.phase !== 'collect' || s.needsRoll) return s
       const idx = a.indices

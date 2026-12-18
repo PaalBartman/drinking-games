@@ -39,5 +39,6 @@ Not in v1: multi-phone join (code/QR, Supabase later), accounts, other languages
 - Fuck the Dealer: ace is low (A = 1 ... K = 13).
 - Dertigen over 30: the next player drinks the overshoot plus (target dice collected x target).
 - Dertigen Duiken (Bart's own rule): a total under 10 hands out (10 - total) x 10 sips; exactly 10 still drinks 20.
+- Dertigen hunt (Bart): Continue or Stop before every target throw; saving all six = power-up to the next number (up to 6); each saved die adds its own number.
 - Kept as is: MEXX! doubling; Bart's knight rule (every double incl. 1-1, 1 sip).
 See src/games/<game>/HANDBOOK.md for the full rules per game.

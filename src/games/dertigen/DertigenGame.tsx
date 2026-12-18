@@ -83,7 +83,7 @@ export function DertigenGame({ players }: GameProps) {
   const lastThrow = state.rolled.length > 0 && (
     <div className="dice-row dice-big">
       {state.rolled.map((d, i) => (
-        <Die key={`${state.collected}-${state.targetLeft}-${i}`} value={d} hit={d === state.target} />
+        <Die key={`${state.collected}-${state.targetLeft}-${i}`} value={d} hit={d === (state.poweredUp ? state.target! - 1 : state.target)} />
       ))}
     </div>
   )
@@ -101,11 +101,13 @@ export function DertigenGame({ players }: GameProps) {
         <div className="stage">{lastThrow}</div>
         {o?.kind === 'target' ? (
           <>
-            <p className="note-strong">{t.targetSum(o.overshoot, o.collected, o.overshoot)}</p>
+            <p className="note-strong">{t.targetSum(o.overshoot, o.collectedValues)}</p>
             <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
           </>
         ) : (
-          <p className="note">{t.targetRule(state.target!, nextName)}</p>
+          <p className={state.poweredUp ? 'note-strong' : 'note'}>
+            {state.poweredUp ? t.powerUp(state.target!) : t.targetRule(state.target!, nextName)}
+          </p>
         )}
         <div className="bottom">
           {o ? (
@@ -113,9 +115,14 @@ export function DertigenGame({ players }: GameProps) {
               {t.nextTurn}
             </button>
           ) : (
-            <button className="btn btn-primary" onClick={roll}>
-              {t.throwN(diceToRoll(state))}
-            </button>
+            <>
+              <button className="btn btn-primary" onClick={roll}>
+                {t.continueHunt(diceToRoll(state))}
+              </button>
+              <button className="btn" onClick={() => dispatch({ type: 'stop' })}>
+                {t.stopHunt}
+              </button>
+            </>
           )}
         </div>
       </section>

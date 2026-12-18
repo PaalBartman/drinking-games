@@ -15,9 +15,15 @@ export const t = {
   over: (sum: number) => `${sum}. Over 30!`,
   target: 'Target',
   targetRule: (target: number, next: string) =>
-    `${next} already drinks ${target}. Throw every die: each ${target} is kept and adds ${target} more. Keep going while you hit one.`,
-  targetSum: (over: number, n: number, target: number) => `${over} over 30 + ${n} × ${target} = ${over + n * target}`,
+    `${next} already drinks ${target}. Throw every die: each ${target} is saved and adds ${target} more. Keep going while you hit one. Save all six for a power-up. You may stop whenever you want.`,
+  targetSum: (over: number, values: number[]) => {
+    const groups = [...new Set(values)].map((v) => `${values.filter((x) => x === v).length} × ${v}`)
+    return [`${over} over 30`, ...groups].join(' + ') + ` = ${over + values.reduce((a, b) => a + b, 0)}`
+  },
+  powerUp: (target: number) => `Power-up! All six saved. Now save ${target}s with all six dice.`,
   collected: (n: number) => `Collected: ${n}`,
   nextTurn: 'Next turn',
+  continueHunt: (n: number) => `Continue: throw ${n} ${n === 1 ? 'die' : 'dice'}`,
+  stopHunt: 'Stop here',
   keptLabel: 'Set aside',
 }
