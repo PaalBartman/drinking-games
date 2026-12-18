@@ -1,0 +1,99 @@
+import { useReducer, useState } from 'react'
+import { DrinkCallout } from '../../shared/DrinkCallout'
+import { PassPhone } from '../../shared/PassPhone'
+import { PlayingCard } from '../../shared/PlayingCard'
+import { makeDeck, shuffle } from '../../shared/rng'
+import { s } from '../../shared/strings'
+import type { GameProps } from '../types'
+import { MISSES_TO_PASS, VALUES, init, reduce } from './rules'
+import type { State } from './rules'
+import { t } from './strings'
+
+const start = (players: string[]) => init(players, shuffle(makeDeck(), Math.random))
+
+export function FtdGame({ players, onExit }: GameProps) {
+  const [state, dispatch] = useReducer(reduce, players, start)
+  const [ready, setReady] = useState(-1)
+  const dealer = players[state.dealer]
+
+  if (state.phase === 'over')
+    return (
+      <section className="screen">
+        <h1 className="screen-title">{t.gameOver}</h1>
+        <p className="lead">{t.gameOverLead}</p>
+        <Played state={state} />
+        <div className="bottom">
+          <button className="btn btn-primary" onClick={onExit}>
+            {t.home}
+          </button>
+        </div>
+      </section>
+    )
+
+  if (state.phase === 'result' && state.outcome) {
+    const o = state.outcome
+    return (
+      <section className="screen">
+        <p className="eyebrow">{o.kind === 'miss' ? t.kind.miss(s.card(o.guess), s.card(o.card), o.sips) : t.kind[o.kind]}</p>
+        <div className="stage">
+          <PlayingCard value={o.card} />
+        </div>
+        <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
+        {o.newDealer !== null && <p className="note note-strong">{t.newDealer(players[o.newDealer])}</p>}
+        <div className="bottom">
+          <button className="btn btn-primary" onClick={() => dispatch({ type: 'next' })}>
+            {state.deck.length ? t.next : t.gameOver}
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  const guesser = players[state.guesser]
+  if (ready !== state.deck.length)
+    return <PassPhone name={guesser} note={t.isDealer(dealer)} onReady={() => setReady(state.deck.length)} />
+
+  return (
+    <section className="screen">
+      <p className="eyebrow">
+        {t.dealer}: {dealer} · {t.cardsLeft(state.deck.length)} · {t.wrongStreak(state.wrongStreak, MISSES_TO_PASS)}
+      </p>
+      <h1 className="screen-title">{guesser}</h1>
+      {state.phase === 'guess2' && state.hint && state.firstGuess !== null ? (
+        <div className="hint" role="status">
+          <span className="hint-arrow" aria-hidden="true">{state.hint === 'higher' ? '▲' : '▼'}</span>
+          <span className="hint-word">{state.hint === 'higher' ? t.higher : t.lower}</span>
+          <span className="hint-than">{t.than(s.card(state.firstGuess))}</span>
+        </div>
+      ) : (
+        <p className="lead">{t.guessFirst}</p>
+      )}
+      <Played state={state} onGuess={(value) => dispatch({ type: 'guess', value })} />
+      {state.phase === 'guess1' && <p className="note">{t.rules}</p>}
+    </section>
+  )
+}
+
+function Played({ state, onGuess }: { state: State; onGuess?: (value: number) => void }) {
+  return (
+    <div className="value-grid">
+      {VALUES.map((v) => {
+        const n = state.played[v]
+        const full = n >= 4
+        return (
+          <button
+            key={v}
+            type="button"
+            className={`value${full ? ' is-full' : ''}`}
+            disabled={!onGuess || full}
+            aria-label={t.valueLabel(s.cardName(v), n)}
+            onClick={() => onGuess?.(v)}
+          >
+            <span className="value-rank">{s.card(v)}</span>
+            <span className="value-count">{t.playedOf(n)}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}

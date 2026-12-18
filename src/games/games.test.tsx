@@ -1,0 +1,69 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { makeDeck, shuffle } from '../shared/rng'
+import { s } from '../shared/strings'
+import { DertigenGame } from './dertigen/DertigenGame'
+import { FtdGame } from './fuck-the-dealer/FtdGame'
+import { MexxenGame } from './mexxen/MexxenGame'
+
+const players = ['Ann', 'Bob', 'Cat']
+const btn = (name: string | RegExp) => screen.getByRole('button', { name })
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+describe('game smoke tests', () => {
+  it('Mexxen: one round, lowest drinks', async () => {
+    const user = userEvent.setup()
+    const r = vi.spyOn(Math, 'random')
+    // Ann 3,1 = 31; Bob 6,5; Cat 6,5
+    for (const v of [0.4, 0, 0.9, 0.7, 0.9, 0.7]) r.mockReturnValueOnce(v)
+    render(<MexxenGame players={players} onExit={() => {}} />)
+    expect(screen.getByRole('heading', { name: 'Ann' })).toBeInTheDocument()
+    await user.click(btn("I'm ready"))
+    await user.click(btn('Throw'))
+    expect(screen.getByText('31')).toBeInTheDocument()
+    await user.click(btn('Keep this'))
+    expect(screen.getByText('Ann threw 31')).toBeInTheDocument()
+    await user.click(btn("I'm ready"))
+    await user.click(btn('Throw'))
+    expect(screen.getByText('Bob threw 65')).toBeInTheDocument()
+    await user.click(btn("I'm ready"))
+    await user.click(btn('Throw'))
+    expect(screen.getByRole('status')).toHaveTextContent('Ann drinks 1 sip')
+    await user.click(btn('Next round'))
+    expect(screen.getByRole('heading', { name: 'Ann' })).toBeInTheDocument()
+  })
+
+  it('Fuck the Dealer: right first time, dealer drinks 4', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const card = shuffle(makeDeck(), () => 0.5)[0]
+    render(<FtdGame players={players} onExit={() => {}} />)
+    expect(screen.getByText('Ann is the dealer')).toBeInTheDocument()
+    await user.click(btn("I'm ready"))
+    await user.click(btn(new RegExp(`^${s.cardName(card)},`)))
+    expect(screen.getByRole('status')).toHaveTextContent('Ann drinks 4 sips')
+    await user.click(btn('Next card'))
+    expect(screen.getByRole('heading', { name: 'Cat' })).toBeInTheDocument()
+  })
+
+  it('Dertigen: 36 then six 6s, next player drinks 6', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    render(<DertigenGame players={players} onExit={() => {}} />)
+    await user.click(btn("I'm ready"))
+    await user.click(btn('Throw 6 dice'))
+    expect(btn('Pick at least one die')).toBeDisabled()
+    for (const die of screen.getAllByRole('button', { name: 'Die showing 6' })) await user.click(die)
+    await user.click(btn('Set aside 6'))
+    expect(screen.getByText('6', { selector: '.target-num' })).toBeInTheDocument()
+    await user.click(btn('Throw 6 dice'))
+    expect(screen.getByRole('status')).toHaveTextContent('Bob drinks 6 sips')
+    await user.click(btn('Next turn'))
+    expect(screen.getByRole('heading', { name: 'Bob' })).toBeInTheDocument()
+  })
+})

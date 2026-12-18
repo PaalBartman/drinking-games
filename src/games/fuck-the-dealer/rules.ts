@@ -6,6 +6,7 @@ export type Outcome = {
   drinker: number
   sips: number
   card: number
+  guess: number
   kind: Kind
   newDealer: number | null
 }
@@ -58,6 +59,7 @@ function resolve(s: State, kind: Kind, value: number): State {
       drinker: miss ? s.guesser : s.dealer,
       sips: kind === 'first' ? 4 : kind === 'second' ? 2 : Math.abs(value - card),
       card,
+      guess: value,
       kind,
       newDealer,
     },

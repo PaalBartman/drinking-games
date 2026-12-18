@@ -1,0 +1,83 @@
+import { useReducer, useState } from 'react'
+import { Die } from '../../shared/Die'
+import { DrinkCallout } from '../../shared/DrinkCallout'
+import { PassPhone } from '../../shared/PassPhone'
+import { rollDice } from '../../shared/rng'
+import type { GameProps } from '../types'
+import { MEX, init, label, reduce, score } from './rules'
+import { t } from './strings'
+
+export function MexxenGame({ players }: GameProps) {
+  const [state, dispatch] = useReducer(reduce, players, init)
+  const [round, setRound] = useState(0)
+  const [ready, setReady] = useState('')
+  const key = `${round}:${state.results.length}`
+  const last = state.results[state.results.length - 1]
+
+  if (state.phase === 'roundOver' && state.outcome) {
+    const { losers, sips } = state.outcome
+    const mexes = state.results.filter((r) => r.score === MEX).length
+    return (
+      <section className="screen">
+        <h1 className="screen-title">{t.roundOver}</h1>
+        <ol className="results">
+          {state.results.map((r) => (
+            <li key={r.seat} className={losers.includes(r.seat) ? 'is-loser' : undefined}>
+              <span>{players[r.seat]}</span>
+              <span className="result-score">{label(r.score)}</span>
+              {losers.includes(r.seat) && <span className="tag">{t.lowest}</span>}
+            </li>
+          ))}
+        </ol>
+        <DrinkCallout names={losers.map((i) => players[i])} sips={sips} />
+        {mexes > 0 && <p className="note">{t.mexDoubles(mexes)}</p>}
+        <div className="bottom">
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              dispatch({ type: 'nextRound' })
+              setRound(round + 1)
+            }}
+          >
+            {t.nextRound}
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  const name = players[state.order[state.turn]]
+  if (ready !== key)
+    return (
+      <PassPhone
+        name={name}
+        note={last ? t.threw(players[last.seat], label(last.score)) : undefined}
+        onReady={() => setReady(key)}
+      />
+    )
+
+  const n = state.throwsThisTurn
+  return (
+    <section className="screen">
+      <p className="eyebrow">{t.throwOf(Math.min(n + 1, state.maxThrows), state.maxThrows)}</p>
+      <h1 className="screen-title">{name}</h1>
+      {state.turn === 0 && <p className="note">{t.firstSets}</p>}
+      <div className="stage">
+        <div className="dice-row dice-big">
+          {state.dice ? state.dice.map((d, i) => <Die key={`${n}-${i}`} value={d} />) : <p className="placeholder">{t.noThrow}</p>}
+        </div>
+        {state.dice && <p className="big-label">{label(score(...state.dice))}</p>}
+      </div>
+      <div className="bottom">
+        {n > 0 && (
+          <button className="btn" onClick={() => dispatch({ type: 'stop' })}>
+            {t.stop}
+          </button>
+        )}
+        <button className="btn btn-primary" onClick={() => dispatch({ type: 'roll', dice: rollDice(2, Math.random) as [number, number] })}>
+          {n > 0 ? t.throwAgain : t.throw}
+        </button>
+      </div>
+    </section>
+  )
+}

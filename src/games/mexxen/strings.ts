@@ -1,0 +1,15 @@
+export const t = {
+  title: 'Mexxen',
+  tile: 'Two dice. Lowest throw drinks.',
+  throwOf: (n: number, max: number) => `Throw ${n} of ${max}`,
+  firstSets: 'Your throws set the max for this round',
+  throw: 'Throw',
+  throwAgain: 'Throw again',
+  stop: 'Keep this',
+  threw: (name: string, label: string) => `${name} threw ${label}`,
+  roundOver: 'Round over',
+  lowest: 'lowest',
+  mexDoubles: (n: number) => `${n} Mex thrown: sips doubled ${n === 1 ? 'once' : `${n} times`}`,
+  nextRound: 'Next round',
+  noThrow: 'Tap Throw',
+}
