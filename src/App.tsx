@@ -19,7 +19,10 @@ export default function App() {
   const [players, setPlayers] = useState(() => loadPlayers(localStorage))
 
   useEffect(() => {
-    const onChange = () => setHash(location.hash)
+    const onChange = () => {
+      setHash(location.hash)
+      setPlayers(loadPlayers(localStorage)) // setup saves as you edit; Back must not leave a stale list
+    }
     addEventListener('hashchange', onChange)
     return () => removeEventListener('hashchange', onChange)
   }, [])

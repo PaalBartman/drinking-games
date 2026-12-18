@@ -48,4 +48,17 @@ describe('App', () => {
     render(<App />)
     expect(screen.getByRole('button', { name: 'Players (0)' })).toBeInTheDocument()
   })
+
+  it('leaving setup with Back keeps edits made there (no stale player list)', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('dg.players', JSON.stringify(['Ann', 'Bob', 'Cat']))
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Players (3)' }))
+    await user.click(screen.getByRole('button', { name: 'Remove Cat' }))
+    await act(async () => {
+      location.hash = '#/'
+      dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    expect(screen.getByRole('button', { name: 'Players (2)' })).toBeInTheDocument()
+  })
 })
