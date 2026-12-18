@@ -56,7 +56,7 @@ Our scoring, MEXX!, the 31 rule and the first-player max match the common Dutch 
 - **Which die you may leave:** drinkspel.nl and the Fandom wiki allow leaving only a **1 or a 2** (once), never from a MEXX!. We allow any die. The Game Room lets you rethrow one die, showing the other.
 - **Knight (ridder):** drinkspel.nl has the knight drink **half a glass** for every hundred **except 100**. The knight title passes when someone else throws 100, without the old knight drinking for it. We use 1 sip per double, and 100 by someone else also costs the old knight a sip.
 - **Ties for lowest:** drinkspel.nl and Fandom have the tied players throw again (one die, or an extra round, doubled on a new tie). We let all of them drink.
-- **MEXX! penalty:** drinkspel.nl adds 1 extra per MEXX!; Fandom and The Game Room raise the stake. We double.
+- **MEXX! penalty:** drinkspel.nl adds 1 extra per MEXX!; Fandom and The Game Room raise the stake. We double, and Bart confirmed we keep it that way (2026-12-18).
 - **Max throws:** Fandom says everyone gets 3 unless the first player throws MEXX! early; drinkspel.nl gives everyone 3. We follow the first player's count (The Game Room).
 - **Extras we don't play:** *Vast* (call "vast" when someone matches the lowest), *Laag* (32 ends your turn), bluffing with a cup (The Game Room, Blind Mexxen), points on a die instead of sips.
 
