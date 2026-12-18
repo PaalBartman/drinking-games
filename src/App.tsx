@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Home } from './games/Home'
 import { findGame } from './games/registry'
 import { PlayerSetup } from './shared/PlayerSetup'
+import { RulesScreen } from './shared/RulesScreen'
+import type { RuleSet } from './shared/rules'
 import { MIN_PLAYERS, loadPlayers } from './shared/players'
 import { s } from './shared/strings'
 
@@ -17,10 +19,13 @@ function parse(hash: string): Screen {
 export default function App() {
   const [hash, setHash] = useState(location.hash)
   const [players, setPlayers] = useState(() => loadPlayers(localStorage))
+  // The rules picked for the game being played; asked again every time a game starts.
+  const [picked, setPicked] = useState<{ id: string; rules: RuleSet } | null>(null)
 
   useEffect(() => {
     const onChange = () => {
       setHash(location.hash)
+      if (!location.hash.startsWith('#/play/')) setPicked(null)
       setPlayers(loadPlayers(localStorage)) // setup saves as you edit; Back must not leave a stale list
     }
     addEventListener('hashchange', onChange)
@@ -30,6 +35,7 @@ export default function App() {
   const go = (h: string) => {
     location.hash = h
     setHash(h)
+    if (!h.startsWith('#/play/')) setPicked(null)
   }
 
   let screen = parse(hash)
@@ -51,6 +57,18 @@ export default function App() {
 
   if (screen.kind === 'game') {
     const game = findGame(screen.id)!
+    if (picked?.id !== game.meta.id)
+      return (
+        <main className="app">
+          <header className="game-bar">
+            <span className="game-name">{game.meta.title}</span>
+            <button className="quit" onClick={() => go('#/')}>
+              {s.quit}
+            </button>
+          </header>
+          <RulesScreen game={game} storage={localStorage} onPlay={(rules) => setPicked({ id: game.meta.id, rules })} />
+        </main>
+      )
     return (
       <main className="app">
         <header className="game-bar">
@@ -59,7 +77,7 @@ export default function App() {
             {s.quit}
           </button>
         </header>
-        <game.Component key={game.meta.id} players={players} onExit={() => go('#/')} />
+        <game.Component key={game.meta.id} players={players} rules={picked.rules} onExit={() => go('#/')} />
       </main>
     )
   }

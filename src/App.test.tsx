@@ -25,6 +25,8 @@ describe('App', () => {
     await user.type(input, 'Ann{Enter}Bob{Enter}')
     await user.click(screen.getByRole('button', { name: 'Start' }))
     expect(location.hash).toBe('#/play/mexxen')
+    expect(screen.getByText('Standard rules')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Play: Standard' }))
     expect(screen.getByText('Pass the phone to')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Ann' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Quit' }))
@@ -60,5 +62,40 @@ describe('App', () => {
       dispatchEvent(new HashChangeEvent('hashchange'))
     })
     expect(screen.getByRole('button', { name: 'Players (2)' })).toBeInTheDocument()
+  })
+
+  it('rules: change a rule, it is saved and offered first next time; standard stays available', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('dg.players', JSON.stringify(['Ann', 'Bob']))
+    location.hash = '#/play/dertigen'
+    render(<App />)
+    expect(screen.queryByRole('button', { name: 'Play with my rules' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Change rules' }))
+    await user.click(screen.getByRole('button', { name: 'Duiken' }))
+    await user.click(screen.getByRole('button', { name: 'Save and play' }))
+    expect(JSON.parse(localStorage.getItem('dg.rules.dertigen')!)).toMatchObject({ duiken: true, powerUp: false })
+    expect(screen.getByText('Pass the phone to')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Quit' }))
+    await act(async () => {
+      location.hash = '#/play/dertigen'
+      dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    expect(screen.getByText('Your rules (last game)')).toBeInTheDocument()
+    expect(screen.getByText(/Duiken/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play with my rules' })).toHaveClass('btn-primary')
+    expect(screen.getByRole('button', { name: 'Play: Standard' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play: House rules' })).toBeInTheDocument()
+  })
+
+  it('rules: changing back to standard forgets the saved set', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('dg.players', JSON.stringify(['Ann', 'Bob']))
+    localStorage.setItem('dg.rules.mexxen', JSON.stringify({ knight: true }))
+    location.hash = '#/play/mexxen'
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Change rules' }))
+    await user.click(screen.getByRole('button', { name: 'Back to standard' }))
+    await user.click(screen.getByRole('button', { name: 'Save and play' }))
+    expect(localStorage.getItem('dg.rules.mexxen')).toBeNull()
   })
 })

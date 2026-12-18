@@ -6,14 +6,13 @@ import { PlayingCard } from '../../shared/PlayingCard'
 import { makeDeck, shuffle } from '../../shared/rng'
 import { s } from '../../shared/strings'
 import type { GameProps } from '../types'
-import { MISSES_TO_PASS, VALUES, init, reduce } from './rules'
-import type { State } from './rules'
+import { HOUSE, init, reduce, valuesFor } from './rules'
+import type { Rules, State } from './rules'
 import { t } from './strings'
 
-const start = (players: string[]) => init(players, shuffle(makeDeck(), Math.random))
 
-export function FtdGame({ players, onExit }: GameProps) {
-  const [state, dispatch] = useReducer(reduce, players, start)
+export function FtdGame({ players, onExit, rules = HOUSE }: GameProps) {
+  const [state, dispatch] = useReducer(reduce, players, (p) => init(p, shuffle(makeDeck(), Math.random), rules as Rules))
   const [ready, setReady] = useState(-1)
   const dealer = players[state.dealer]
 
@@ -62,7 +61,7 @@ export function FtdGame({ players, onExit }: GameProps) {
           {t.dealer}: {dealer}
         </li>
         <li>{t.cardsLeft(state.deck.length)}</li>
-        <li>{t.wrongStreak(state.wrongStreak, MISSES_TO_PASS)}</li>
+        <li>{t.wrongStreak(state.wrongStreak, state.rules.missesToPass)}</li>
       </ul>
       {state.phase === 'guess2' && state.hint && state.firstGuess !== null ? (
         <div className="hint panel" role="status">
@@ -82,7 +81,7 @@ export function FtdGame({ players, onExit }: GameProps) {
 function Played({ state, onGuess }: { state: State; onGuess?: (value: number) => void }) {
   return (
     <div className="value-grid">
-      {VALUES.map((v) => {
+      {valuesFor(state.rules).map((v) => {
         const n = state.played[v]
         const full = n >= 4
         return (

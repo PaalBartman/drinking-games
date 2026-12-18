@@ -5,8 +5,8 @@ import { PassPhone } from '../../shared/PassPhone'
 import { s as shared } from '../../shared/strings'
 import { rollDice } from '../../shared/rng'
 import type { GameProps } from '../types'
-import { MEX, SIP, init, label, reduce, score } from './rules'
-import type { Event } from './rules'
+import { HOUSE, MEX, SIP, canHold, init, label, reduce, score } from './rules'
+import type { Event, Rules } from './rules'
 import { t } from './strings'
 
 /** What the last throw set off: 31, doubles and the knight. */
@@ -50,8 +50,8 @@ function eventText(e: Event, players: string[]): string {
   }
 }
 
-export function MexxenGame({ players }: GameProps) {
-  const [state, dispatch] = useReducer(reduce, players, init)
+export function MexxenGame({ players, rules = HOUSE }: GameProps) {
+  const [state, dispatch] = useReducer(reduce, players, (p) => init(p, 0, null, rules as Rules))
   const [round, setRound] = useState(0)
   const [ready, setReady] = useState('')
   const lastRoll = useRef(0)
@@ -83,7 +83,7 @@ export function MexxenGame({ players }: GameProps) {
         </ol>
         <Events events={state.events} players={players} />
         <DrinkCallout names={losers.map((i) => players[i])} sips={sips} />
-        {mexes > 0 && <p className="note">{t.mexDoubles(mexes)}</p>}
+        {mexes > 0 && state.rules.mexDoubles && <p className="note">{t.mexDoubles(mexes)}</p>}
         <div className="bottom">
           <button
             className="btn btn-primary"
@@ -135,7 +135,7 @@ export function MexxenGame({ players }: GameProps) {
                 key={`${n}-${i}`}
                 value={d}
                 selected={state.held === i}
-                onToggle={state.holdUsed || d > 2 ? undefined : () => dispatch({ type: 'hold', index: i as 0 | 1 })}
+                onToggle={canHold(state, i as 0 | 1) ? () => dispatch({ type: 'hold', index: i as 0 | 1 }) : undefined}
               />
             ))
           ) : (
@@ -144,7 +144,9 @@ export function MexxenGame({ players }: GameProps) {
         </div>
         {state.dice && <p className="big-label">{label(score(...state.dice))}</p>}
         {state.dice && <Events events={state.events} players={players} />}
-        {state.dice && <p className="note">{state.holdUsed ? t.holdUsedUp : state.held === null ? t.holdHint : t.holding}</p>}
+        {state.dice && state.rules.keep !== 'off' && (
+          <p className="note">{state.holdUsed ? t.holdUsedUp : state.held === null ? t.holdHint(state.rules.keep) : t.holding}</p>
+        )}
       </div>
       <div className="bottom">
         {n > 0 && (

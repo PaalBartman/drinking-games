@@ -21,7 +21,7 @@ export const t = {
   allButKnight: (name: string) => `Knight ${name} threw 1 and 1 again: everyone else drinks`,
   knightIs: (name: string) => `Knight: ${name}`,
   noThrow: 'Tap Throw',
-  holdHint: 'Tap a 1 or 2 to leave it on the table',
+  holdHint: (keep: string) => (keep === 'any' ? 'Tap a die to leave it on the table' : 'Tap a 1 or 2 to leave it on the table'),
   holding: 'That die stays. Only the other one rolls',
   holdUsedUp: 'You already kept a die this turn',
 }

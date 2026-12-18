@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { init, reduce } from './rules'
+import { STANDARD, init, reduce } from './rules'
 import type { Action, State } from './rules'
 
 const roll = (...dice: number[]): Action => ({ type: 'roll', dice })
@@ -136,5 +136,22 @@ describe('dertigen', () => {
     expect(s.target).toBe(2)
     s = reduce(s, roll(1, 1, 1, 1, 1, 1))
     expect(s.outcome).toMatchObject({ kind: 'target', drinker: 1, sips: 6, collected: 6 })
+  })
+})
+
+describe('dertigen rule options (standard = no extras)', () => {
+  const std = () => init(P3, 0, STANDARD)
+
+  it('no Duiken: 8 drinks 22; exactly 10 drinks 20', () => {
+    expect(play(std(), roll(1, 1, 1, 1, 2, 2), all).outcome).toEqual({ kind: 'under', drinker: 0, sips: 22 })
+    expect(play(std(), roll(1, 1, 1, 1, 1, 5), all).outcome).toEqual({ kind: 'under', drinker: 0, sips: 20 })
+  })
+
+  it('no power-up: six 4s saved ends the hunt; no stop button', () => {
+    const t = play(std(), roll(6, 6, 6, 6, 6, 4), all)
+    expect(reduce(t, { type: 'stop' })).toBe(t)
+    const r = reduce(t, roll(4, 4, 4, 4, 4, 4))
+    expect(r.outcome).toMatchObject({ kind: 'target', sips: 24, collected: 6 })
+    expect(reduce(r, { type: 'next' }).rules).toBe(STANDARD)
   })
 })

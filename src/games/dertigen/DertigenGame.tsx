@@ -5,11 +5,12 @@ import { PassPhone } from '../../shared/PassPhone'
 import { rollDice } from '../../shared/rng'
 import { s } from '../../shared/strings'
 import type { GameProps } from '../types'
-import { diceToRoll, init, reduce, sum } from './rules'
+import { HOUSE, diceToRoll, init, reduce, sum } from './rules'
+import type { Rules } from './rules'
 import { t } from './strings'
 
-export function DertigenGame({ players }: GameProps) {
-  const [state, dispatch] = useReducer(reduce, players, init)
+export function DertigenGame({ players, rules = HOUSE }: GameProps) {
+  const [state, dispatch] = useReducer(reduce, players, (p) => init(p, 0, rules as Rules))
   const [turnNo, setTurnNo] = useState(0)
   const [ready, setReady] = useState(-1)
   const [picked, setPicked] = useState<number[]>([])
@@ -112,7 +113,7 @@ export function DertigenGame({ players }: GameProps) {
           </>
         ) : (
           <p className={state.poweredUp ? 'note-strong' : 'note'}>
-            {state.poweredUp ? t.powerUp(state.target!) : t.targetRule(state.target!, nextName)}
+            {state.poweredUp ? t.powerUp(state.target!) : t.targetRule(state.target!, nextName, state.rules)}
           </p>
         )}
         <div className="bottom">
@@ -123,11 +124,13 @@ export function DertigenGame({ players }: GameProps) {
           ) : (
             <>
               <button className="btn btn-primary" onClick={roll}>
-                {t.continueHunt(diceToRoll(state))}
+                {state.rules.stop ? t.continueHunt(diceToRoll(state)) : t.throwN(diceToRoll(state))}
               </button>
-              <button className="btn" onClick={() => dispatch({ type: 'stop' })}>
-                {t.stopHunt}
-              </button>
+              {state.rules.stop && (
+                <button className="btn" onClick={() => dispatch({ type: 'stop' })}>
+                  {t.stopHunt}
+                </button>
+              )}
             </>
           )}
         </div>

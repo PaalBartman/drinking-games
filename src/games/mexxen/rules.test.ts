@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MEX, init, label, reduce, score } from './rules'
+import { MEX, STANDARD, init, label, reduce, score } from './rules'
 import type { Action, State } from './rules'
 
 const roll = (a: number, b: number): Action => ({ type: 'roll', dice: [a, b] })
@@ -151,5 +151,34 @@ describe('mexxen hold one die', () => {
     const s = play(init(P3), roll(4, 1), hold(1), roll(5, 6), stop, roll(3, 2), hold(1))
     expect(s.turn).toBe(1)
     expect(s.held).toBe(1)
+  })
+})
+
+describe('mexxen rule options', () => {
+  const std = (r: Partial<import('./rules').Rules> = {}) => init(P3, 0, null, { ...STANDARD, ...r })
+
+  it('standard: 31 is a normal throw that counts, 1-1 makes no knight', () => {
+    let s = play(std(), roll(3, 1))
+    expect(s.events).toEqual([])
+    expect(s.throwsThisTurn).toBe(1)
+    s = reduce(s, stop)
+    expect(s.turn).toBe(1)
+    s = play(std(), roll(1, 1))
+    expect(s.knight).toBeNull()
+    expect(s.events).toEqual([])
+  })
+
+  it('keep: off rejects any hold, any allows a 5', () => {
+    const off = play(std({ keep: 'off' }), roll(1, 5))
+    expect(reduce(off, { type: 'hold', index: 0 })).toBe(off)
+    const any = play(std({ keep: 'any' }), roll(1, 5))
+    expect(reduce(any, { type: 'hold', index: 1 }).held).toBe(1)
+  })
+
+  it('base sips and MEXX! doubling are options', () => {
+    const r = play(std({ baseSips: 3, mexDoubles: false }), roll(2, 1), roll(3, 2), roll(4, 1))
+    expect(r.outcome).toEqual({ losers: [1], sips: 3 })
+    expect(r.rules.baseSips).toBe(3)
+    expect(reduce(r, { type: 'nextRound' }).rules.baseSips).toBe(3)
   })
 })

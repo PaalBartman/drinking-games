@@ -1,3 +1,6 @@
+import type { RuleOption } from '../../shared/rules'
+import type { Preset } from '../types'
+
 export const MEX = 1000
 
 /** 2-1 is Mex; doubles are d*100; otherwise high die first (6,3 = 63). */
@@ -22,6 +25,46 @@ export const SIP = 1
 export const BASE_SIPS = 2
 export const GIVE = 31
 
+export type Rules = {
+  /** Sips for the lowest score. */
+  baseSips: number
+  /** Every MEXX! in the round doubles the loser's sips. */
+  mexDoubles: boolean
+  /** 31 hands out a sip and doesn't count as a throw. */
+  give31: boolean
+  /** 1-1 makes a knight, who drinks for every double. */
+  knight: boolean
+  /** Which die may be left on the table, once per turn. */
+  keep: 'low' | 'any' | 'off'
+}
+
+/** Commonly played. */
+export const STANDARD: Rules = { baseSips: 2, mexDoubles: true, give31: false, knight: false, keep: 'low' }
+/** Bart's house rules. */
+export const HOUSE: Rules = { baseSips: 2, mexDoubles: true, give31: true, knight: true, keep: 'low' }
+
+export const OPTIONS: RuleOption[] = [
+  { key: 'baseSips', kind: 'number', min: 1, max: 10, label: 'Sips for the lowest score' },
+  { key: 'mexDoubles', kind: 'toggle', label: 'MEXX! doubles the sips', help: 'Each MEXX! in the round doubles them again' },
+  { key: 'give31', kind: 'toggle', label: '31 hands out a sip', help: "The 31 doesn't count as a throw" },
+  { key: 'knight', kind: 'toggle', label: 'Knight', help: '1-1 makes a knight, who drinks a sip for every double' },
+  {
+    key: 'keep',
+    kind: 'choice',
+    label: 'Leave a die on the table',
+    help: 'Once per turn',
+    choices: [
+      { value: 'low', label: 'Only a 1 or 2' },
+      { value: 'any', label: 'Any die' },
+      { value: 'off', label: 'Not allowed' },
+    ],
+  },
+]
+
+/** Whether the die at this index may be left on the table now. */
+export const canHold = (s: State, i: 0 | 1) =>
+  s.phase === 'turn' && !!s.dice && !s.holdUsed && s.rules.keep !== 'off' && (s.rules.keep === 'any' || s.dice[i] <= 2)
+
 export type Result = { seat: number; dice: [number, number]; score: number }
 export type Outcome = { losers: number[]; sips: number }
 
@@ -44,6 +87,7 @@ export type State = {
   results: Result[]
   phase: 'turn' | 'roundOver'
   outcome: Outcome | null
+  rules: Rules
 }
 
 export type Action =
@@ -54,10 +98,11 @@ export type Action =
 
 export const FIRST_MAX = 3
 
-export function init(players: string[], starter = 0, knight: number | null = null): State {
+export function init(players: string[], starter = 0, knight: number | null = null, rules: Rules = HOUSE): State {
   const n = players.length
   return {
     players,
+    rules,
     starter,
     order: players.map((_, i) => (starter + i) % n),
     turn: 0,
@@ -85,7 +130,7 @@ function endTurn(s: State): State {
   const low = Math.min(...results.map((r) => r.score))
   const losers = results.filter((r) => r.score === low).map((r) => r.seat).sort((a, b) => a - b)
   const mexes = results.filter((r) => r.score === MEX).length
-  return { ...base, turn: s.turn, phase: 'roundOver', outcome: { losers, sips: BASE_SIPS * 2 ** mexes } }
+  return { ...base, turn: s.turn, phase: 'roundOver', outcome: { losers, sips: s.rules.baseSips * (s.rules.mexDoubles ? 2 ** mexes : 1) } }
 }
 
 export function reduce(s: State, a: Action): State {
@@ -100,31 +145,38 @@ export function reduce(s: State, a: Action): State {
       const sc = score(dice[0], dice[1])
       const events: Event[] = []
       let knight = s.knight
-      if (sc === GIVE) events.push({ kind: 'give', seat })
-      if (sc === 100 && knight === seat) events.push({ kind: 'allButKnight', knight: seat })
-      else if (sc % 100 === 0 && sc < MEX && knight !== null) events.push({ kind: 'knightDrinks', knight })
-      if (sc === 100 && knight !== seat) {
-        knight = seat
-        events.push({ kind: 'newKnight', seat })
+      const give = sc === GIVE && s.rules.give31
+      if (give) events.push({ kind: 'give', seat })
+      if (s.rules.knight) {
+        if (sc === 100 && knight === seat) events.push({ kind: 'allButKnight', knight: seat })
+        else if (sc % 100 === 0 && sc < MEX && knight !== null) events.push({ kind: 'knightDrinks', knight })
+        if (sc === 100 && knight !== seat) {
+          knight = seat
+          events.push({ kind: 'newKnight', seat })
+        }
       }
       const holdUsed = s.holdUsed || s.held !== null
       // 31 doesn't count as a throw: hand out a sip and throw again.
-      if (sc === GIVE) return { ...s, dice, held: null, holdUsed, knight, events }
+      if (give) return { ...s, dice, held: null, holdUsed, knight, events }
       const next = { ...s, dice, held: null, holdUsed, knight, events, throwsThisTurn: s.throwsThisTurn + 1 }
       const mex = sc === MEX
       return mex || next.throwsThisTurn >= s.maxThrows ? endTurn(next) : next
     }
     case 'hold':
       // One die at most; tapping the held die again lets it go.
-      if (s.phase !== 'turn' || !s.dice || s.holdUsed || (a.index !== 0 && a.index !== 1)) return s
-      if (s.dice[a.index] > 2) return s // only a 1 or a 2 may stay on the table
+      if ((a.index !== 0 && a.index !== 1) || !canHold(s, a.index)) return s
       return { ...s, held: s.held === a.index ? null : a.index }
     case 'stop':
       if (s.phase !== 'turn' || s.throwsThisTurn === 0 || !s.dice) return s
-      if (score(s.dice[0], s.dice[1]) === GIVE) return s // a 31 must be thrown over
+      if (s.rules.give31 && score(s.dice[0], s.dice[1]) === GIVE) return s // a 31 must be thrown over
       return endTurn(s)
     case 'nextRound':
       if (s.phase !== 'roundOver' || !s.outcome) return s
-      return init(s.players, s.outcome.losers[0], s.knight)
+      return init(s.players, s.outcome.losers[0], s.knight, s.rules)
   }
 }
+
+export const PRESETS: Preset[] = [
+  { id: 'standard', label: 'Standard', rules: STANDARD },
+  { id: 'house', label: 'House rules', rules: HOUSE },
+]

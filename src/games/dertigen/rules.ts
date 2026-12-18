@@ -1,8 +1,34 @@
+import type { RuleOption } from '../../shared/rules'
+import type { Preset } from '../types'
+
 export const GOAL = 30
 export const DICE = 6
 /** Duiken: a total under this hands out (DIVE - total) × DIVE_FACTOR sips. */
 export const DIVE = 10
 export const DIVE_FACTOR = 10
+
+export type Rules = {
+  /** Under 10: hand out (10 - total) x 10 sips. */
+  duiken: boolean
+  /** Exactly 10 is free, like 30. */
+  tenFree: boolean
+  /** Saving all six moves the target up by one. */
+  powerUp: boolean
+  /** The thrower may stop the hunt at any moment. */
+  stop: boolean
+}
+
+/** Commonly played: none of the extras. */
+export const STANDARD: Rules = { duiken: false, tenFree: false, powerUp: false, stop: false }
+/** Bart's house rules: every extra on. */
+export const HOUSE: Rules = { duiken: true, tenFree: true, powerUp: true, stop: true }
+
+export const OPTIONS: RuleOption[] = [
+  { key: 'duiken', kind: 'toggle', label: 'Duiken', help: 'Under 10 hands out (10 − total) × 10 sips' },
+  { key: 'tenFree', kind: 'toggle', label: 'Exactly 10 is free', help: 'Like 30, nobody drinks' },
+  { key: 'powerUp', kind: 'toggle', label: 'Power-up', help: 'Save all six and go on with the next number' },
+  { key: 'stop', kind: 'toggle', label: 'Stop button', help: 'The thrower may end the target hunt at any moment' },
+]
 
 export type Outcome =
   | { kind: 'under'; drinker: number; sips: number }
@@ -26,6 +52,7 @@ export type State = {
   /** The last throw saved all six dice, so the target went up by one. */
   poweredUp: boolean
   outcome: Outcome | null
+  rules: Rules
 }
 
 export type Action =
@@ -34,9 +61,10 @@ export type Action =
   | { type: 'stop' }
   | { type: 'next' }
 
-export function init(players: string[], turn = 0): State {
+export function init(players: string[], turn = 0, rules: Rules = HOUSE): State {
   return {
     players,
+    rules,
     turn,
     phase: 'collect',
     rolled: [],
@@ -60,9 +88,9 @@ export const diceToRoll = (s: State) => (s.phase === 'target' ? s.targetLeft : D
 
 function finishCollect(s: State): State {
   const total = sum(s.keptValues)
-  if (total < DIVE)
+  if (total < DIVE && s.rules.duiken)
     return { ...s, phase: 'result', outcome: { kind: 'dive', giver: s.turn, sips: (DIVE - total) * DIVE_FACTOR } }
-  if (total === DIVE) return { ...s, phase: 'result', outcome: { kind: 'exact' } }
+  if (total === DIVE && s.rules.tenFree) return { ...s, phase: 'result', outcome: { kind: 'exact' } }
   if (total < GOAL) return { ...s, phase: 'result', outcome: { kind: 'under', drinker: s.turn, sips: GOAL - total } }
   if (total === GOAL) return { ...s, phase: 'result', outcome: { kind: 'exact' } }
   return { ...s, phase: 'target', target: total - GOAL, overshoot: total - GOAL, targetLeft: DICE, collected: 0, collectedValues: [], needsRoll: true }
@@ -104,12 +132,12 @@ export function reduce(s: State, a: Action): State {
       }
       if (hits > 0 && next.targetLeft > 0) return next
       // Power-up: all six saved, so go on saving the next number up with all six dice.
-      if (next.targetLeft === 0 && target < 6) return { ...next, target: target + 1, targetLeft: DICE, poweredUp: true }
+      if (next.targetLeft === 0 && target < 6 && s.rules.powerUp) return { ...next, target: target + 1, targetLeft: DICE, poweredUp: true }
       return endHunt(next)
     }
     case 'stop':
       // The thrower may end the hunt at any moment, even before the first target throw.
-      if (s.phase !== 'target') return s
+      if (s.phase !== 'target' || !s.rules.stop) return s
       return endHunt(s)
     case 'keep': {
       if (s.phase !== 'collect' || s.needsRoll) return s
@@ -122,6 +150,11 @@ export function reduce(s: State, a: Action): State {
     }
     case 'next':
       if (s.phase !== 'result') return s
-      return init(s.players, (s.turn + 1) % s.players.length)
+      return init(s.players, (s.turn + 1) % s.players.length, s.rules)
   }
 }
+
+export const PRESETS: Preset[] = [
+  { id: 'standard', label: 'Standard', rules: STANDARD },
+  { id: 'house', label: 'House rules', rules: HOUSE },
+]

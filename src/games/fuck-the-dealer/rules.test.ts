@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeDeck, mulberry32, shuffle } from '../../shared/rng'
-import { init, reduce } from './rules'
+import { STANDARD, init, reduce } from './rules'
 import type { Action, State } from './rules'
 
 const g = (value: number): Action => ({ type: 'guess', value })
@@ -130,5 +130,21 @@ describe('fuck the dealer', () => {
   it('repeating the first guess as the second guess is ignored (double tap)', () => {
     const s = reduce(init(P3, [9, 2]), g(5))
     expect(reduce(s, g(5))).toBe(s)
+  })
+})
+
+describe('fuck the dealer rule options', () => {
+  it('ace high: an ace is 14, so 1 is no longer a guess and K is beaten', () => {
+    const s = init(P3, [1, 5], { ...STANDARD, aceHigh: true })
+    expect(s.deck[0]).toBe(14)
+    expect(reduce(s, g(1))).toBe(s)
+    expect(reduce(s, g(13))).toMatchObject({ phase: 'guess2', hint: 'higher' })
+  })
+
+  it('sips and deck passing follow the chosen numbers', () => {
+    const r = { ...STANDARD, firstSips: 6, secondSips: 3, missesToPass: 1 }
+    expect(reduce(init(P3, [9, 2], r), g(9)).outcome).toMatchObject({ sips: 6 })
+    expect(play(init(P3, [9, 2], r), g(5), g(9)).outcome).toMatchObject({ sips: 3 })
+    expect(play(init(P3, [9, 2], r), g(5), g(4)).outcome).toMatchObject({ kind: 'miss', newDealer: 1 })
   })
 })

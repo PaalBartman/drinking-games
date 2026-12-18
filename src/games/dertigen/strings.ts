@@ -14,8 +14,14 @@ export const t = {
   diveRule: (sum: number, sips: number) => `Under 10: ${10 - sum} × 10 = ${sips}. Split them over the others however you like.`,
   over: (sum: number) => `${sum}. Over 30!`,
   target: 'Target',
-  targetRule: (target: number, next: string) =>
-    `Save every ${target} you throw: each one gives ${next} ${target} sips. Save all six for a power-up. Continue or stop whenever you like.`,
+  targetRule: (target: number, next: string, r: { powerUp: boolean; stop: boolean }) =>
+    [
+      `Save every ${target} you throw: each one gives ${next} ${target} sips. Keep going while you hit one.`,
+      r.powerUp ? 'Save all six for a power-up.' : '',
+      r.stop ? 'You may stop whenever you like.' : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
   targetSum: (values: number[]) => {
     if (values.length === 0) return 'No target dice saved'
     const groups = [...new Set(values)].map((v) => `${values.filter((x) => x === v).length} × ${v}`)
