@@ -17,7 +17,7 @@ House rules as played in the Drinking Games app (checked 2026-12-18). Six dice, 
 | Under 10 | **Duiken.** You hand out (10 − total) × 10 sips, split over the others as you like. 9 = 10 sips, 8 = 20, 7 = 30, 6 = 40. |
 | 10 to 29 | You drink the difference. 26 means 4 sips, 10 means 20 sips. |
 | Exactly 30 | Nothing happens. |
-| Over 30 | The overshoot is your **target number** (34 means target 4). You go for the target throw: the next player drinks the dice you save. |
+| Over 30 | The overshoot is your **target number** (34 means target 4). You go for the target throw: the next player drinks the numbers on the dice you save, added up (six 4s = 24 sips). |
 
 ## The target throw (over 30)
 1. Throw all 6 dice again.
