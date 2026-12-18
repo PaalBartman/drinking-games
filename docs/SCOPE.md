@@ -10,7 +10,7 @@ Not in v1: multi-phone join (code/QR, Supabase later), accounts, other languages
 - 2-1 = Mex, best throw.
 - First player of the round throws up to 3 times (may stop early); the number of throws they used is the max for everyone else that round. Each player's LAST throw counts.
 - Lowest throw of the round drinks (1 sip base; assumption: 1 sip, doubled per Mex thrown in the round). Ties for lowest: all tied drink.
-- Between throws you may leave one die on the table (tap it); the next throw rolls only the other die. Choose again after every throw. (Added by Bart 2026-12-18.)
+- Between throws you may leave one die on the table (tap it); the next throw rolls only the other die. Choose again after every throw, but a die can be left on the table only ONCE per turn. A 2-1 is shown as "MEXX!". (Added by Bart 2026-12-18.)
 - No bluffing, no lives. Loser starts the next round (assumption).
 
 ## Fuck the Dealer

@@ -87,7 +87,7 @@ export function MexxenGame({ players }: GameProps) {
                 key={`${n}-${i}`}
                 value={d}
                 selected={state.held === i}
-                onToggle={() => dispatch({ type: 'hold', index: i as 0 | 1 })}
+                onToggle={state.holdUsed ? undefined : () => dispatch({ type: 'hold', index: i as 0 | 1 })}
               />
             ))
           ) : (
@@ -95,7 +95,7 @@ export function MexxenGame({ players }: GameProps) {
           )}
         </div>
         {state.dice && <p className="big-label">{label(score(...state.dice))}</p>}
-        {state.dice && <p className="note">{state.held === null ? t.holdHint : t.holding}</p>}
+        {state.dice && <p className="note">{state.holdUsed ? t.holdUsedUp : state.held === null ? t.holdHint : t.holding}</p>}
       </div>
       <div className="bottom">
         {n > 0 && (

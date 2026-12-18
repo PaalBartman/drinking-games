@@ -13,9 +13,10 @@ export const t = {
   playerThrew: (name: string) => `${name} threw`,
   roundOver: 'Round over',
   lowest: 'lowest',
-  mexDoubles: (n: number) => `${n} Mex thrown: sips doubled ${n === 1 ? 'once' : `${n} times`}`,
+  mexDoubles: (n: number) => `${n} MEXX thrown: sips doubled ${n === 1 ? 'once' : `${n} times`}`,
   nextRound: 'Next round',
   noThrow: 'Tap Throw',
   holdHint: 'Tap a die to leave it on the table',
   holding: 'That die stays. Only the other one rolls',
+  holdUsedUp: 'You already kept a die this turn',
 }

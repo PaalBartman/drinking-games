@@ -23,7 +23,7 @@ describe('mexxen score', () => {
   ])('score(%i,%i) = %i', (a, b, s) => expect(score(a, b)).toBe(s))
 
   it('labels', () => {
-    expect(label(MEX)).toBe('Mex')
+    expect(label(MEX)).toBe('MEXX!')
     expect(label(600)).toBe('600')
     expect(label(63)).toBe('63')
   })
@@ -136,5 +136,20 @@ describe('mexxen hold one die', () => {
   it('hold before the first throw is rejected', () => {
     const s = init(P3)
     expect(reduce(s, hold(0))).toBe(s)
+  })
+
+  it('a die can be left on the table only once per turn (41 keep 1, then 51: no keeping again)', () => {
+    let s = play(init(P3), roll(4, 1), hold(1), roll(5, 6))
+    expect(s.dice).toEqual([5, 1])
+    expect(s.holdUsed).toBe(true)
+    expect(reduce(s, hold(1))).toBe(s)
+    s = play(s, roll(6, 6))
+    expect(s.results[0].dice).toEqual([6, 6]) // both dice roll on the last throw
+  })
+
+  it('the next player may hold again', () => {
+    const s = play(init(P3), roll(4, 1), hold(1), roll(5, 6), stop, roll(3, 2), hold(0))
+    expect(s.turn).toBe(1)
+    expect(s.held).toBe(0)
   })
 })
