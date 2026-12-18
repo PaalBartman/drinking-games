@@ -77,4 +77,23 @@ describe('dertigen', () => {
     expect(s.keptValues).toEqual([5, 5, 5, 5, 5, 5])
     expect(s.outcome).toEqual({ kind: 'exact' })
   })
+
+  it('rejects keep in target phase and roll/keep after the result', () => {
+    const t = play(init(P3), roll(6, 6, 6, 6, 6, 4), all)
+    expect(t.phase).toBe('target')
+    expect(reduce(t, keep(0))).toBe(t)
+    const r = reduce(t, roll(4, 4, 4, 4, 4, 4))
+    expect(r.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6 })
+    expect(reduce(r, roll(4))).toBe(r)
+    expect(reduce(r, keep(0))).toBe(r)
+  })
+
+  it('sum 31: target 1; collected dice add up over several throws until all 6 kept', () => {
+    let s = play(init(['A', 'B']), roll(6, 6, 6, 6, 6, 1), all)
+    s = play(s, roll(1, 1, 2, 3, 4, 5), roll(1, 1, 1, 6))
+    expect(s.phase).toBe('target')
+    expect(s.collected).toBe(5)
+    s = reduce(s, roll(1))
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6 })
+  })
 })

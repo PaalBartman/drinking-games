@@ -97,4 +97,16 @@ describe('mexxen round', () => {
     expect(reduce(over, roll(4, 4))).toBe(over)
     expect(reduce(over, stop)).toBe(over)
   })
+
+  it('a Mex by a later player ends their turn early; others still get the full max', () => {
+    let s = play(init(P3), roll(3, 1), roll(4, 2), roll(5, 1))
+    expect(s.maxThrows).toBe(3)
+    s = reduce(s, roll(1, 2))
+    expect(s.turn).toBe(2)
+    expect(s.results[1].score).toBe(MEX)
+    s = play(s, roll(3, 2), roll(4, 1))
+    expect(s.turn).toBe(2) // third player can still throw a 3rd time
+    s = reduce(s, roll(3, 1))
+    expect(s.outcome).toEqual({ losers: [2], sips: 2 })
+  })
 })

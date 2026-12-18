@@ -104,4 +104,26 @@ describe('fuck the dealer', () => {
       expect(Object.values(s.played).reduce((a, b) => a + b, 0)).toBe(52)
     }
   })
+
+  it('dealer passes from the last seat back to seat 0; guessing restarts after the new dealer', () => {
+    // 3 players, force dealer to seat 2 by two rotations of 3 misses each.
+    const miss = [g(2), g(3), next]
+    let s = init(P3, Array(12).fill(9))
+    for (let i = 0; i < 6; i++) s = play(s, ...miss)
+    expect(s.dealer).toBe(2)
+    expect(s.guesser).toBe(0)
+    s = play(s, g(2), g(3), next, g(2), g(3), next, g(2), g(3))
+    expect(s.outcome!.newDealer).toBe(0)
+    s = reduce(s, next)
+    expect(s.dealer).toBe(0)
+    expect(s.guesser).toBe(1)
+  })
+
+  it('second guess on a value with all 4 played is rejected; first guess stays', () => {
+    let s = play(init(P3, [2, 2, 2, 2, 9]), g(2), next, g(2), next, g(2), next, g(2), next)
+    s = reduce(s, g(5))
+    expect(s.phase).toBe('guess2')
+    expect(reduce(s, g(2))).toBe(s)
+    expect(reduce(s, g(9)).outcome).toMatchObject({ kind: 'second', drinker: 0, sips: 2 })
+  })
 })
