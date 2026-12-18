@@ -58,11 +58,19 @@ export function MexxenGame({ players }: GameProps) {
   const name = players[state.order[state.turn]]
   if (ready !== key)
     return (
-      <PassPhone
-        name={name}
-        note={last ? t.threw(players[last.seat], label(last.score)) : undefined}
-        onReady={() => setReady(key)}
-      />
+      <PassPhone name={name} onReady={() => setReady(key)}>
+        {last && (
+          <>
+            <p className="pass-label">{t.playerThrew(players[last.seat])}</p>
+            <div className="dice-row dice-big">
+              {last.dice.map((d, i) => (
+                <Die key={i} value={d} />
+              ))}
+            </div>
+            <p className="pass-score">{label(last.score)}</p>
+          </>
+        )}
+      </PassPhone>
     )
 
   const n = state.throwsThisTurn

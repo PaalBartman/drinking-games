@@ -7,7 +7,7 @@ export const t = {
   throw: 'Throw',
   throwAgain: 'Throw again',
   stop: 'Keep this',
-  threw: (name: string, label: string) => `${name} threw ${label}`,
+  playerThrew: (name: string) => `${name} threw`,
   roundOver: 'Round over',
   lowest: 'lowest',
   mexDoubles: (n: number) => `${n} Mex thrown: sips doubled ${n === 1 ? 'once' : `${n} times`}`,

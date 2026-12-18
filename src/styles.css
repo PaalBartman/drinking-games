@@ -477,6 +477,23 @@ input {
   font-size: 18px;
 }
 
+.pass-last {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.pass-score {
+  font-stretch: 70%;
+  font-weight: 850;
+  font-size: clamp(96px, 34vw, 160px);
+  line-height: 0.9;
+  color: var(--red);
+}
+
 .pass-main {
   margin: auto 0;
   display: flex;
