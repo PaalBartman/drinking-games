@@ -1,0 +1,80 @@
+export const MEX = 1000
+
+/** 2-1 is Mex; doubles are d*100; otherwise high die first (6,3 = 63). */
+export function score(a: number, b: number): number {
+  const hi = Math.max(a, b)
+  const lo = Math.min(a, b)
+  if (hi === 2 && lo === 1) return MEX
+  if (hi === lo) return hi * 100
+  return hi * 10 + lo
+}
+
+export const label = (s: number): string => (s === MEX ? 'Mex' : String(s))
+
+export type Result = { seat: number; dice: [number, number]; score: number }
+export type Outcome = { losers: number[]; sips: number }
+
+export type State = {
+  players: string[]
+  starter: number
+  order: number[]
+  turn: number
+  throwsThisTurn: number
+  maxThrows: number
+  dice: [number, number] | null
+  results: Result[]
+  phase: 'turn' | 'roundOver'
+  outcome: Outcome | null
+}
+
+export type Action = { type: 'roll'; dice: [number, number] } | { type: 'stop' } | { type: 'nextRound' }
+
+export const FIRST_MAX = 3
+
+export function init(players: string[], starter = 0): State {
+  const n = players.length
+  return {
+    players,
+    starter,
+    order: players.map((_, i) => (starter + i) % n),
+    turn: 0,
+    throwsThisTurn: 0,
+    maxThrows: FIRST_MAX,
+    dice: null,
+    results: [],
+    phase: 'turn',
+    outcome: null,
+  }
+}
+
+const isDie = (d: number) => Number.isInteger(d) && d >= 1 && d <= 6
+
+function endTurn(s: State): State {
+  const dice = s.dice!
+  const results = [...s.results, { seat: s.order[s.turn], dice, score: score(dice[0], dice[1]) }]
+  const maxThrows = s.turn === 0 ? s.throwsThisTurn : s.maxThrows
+  const base = { ...s, results, maxThrows, throwsThisTurn: 0, dice: null, turn: s.turn + 1 }
+  if (base.turn < s.order.length) return base
+  const low = Math.min(...results.map((r) => r.score))
+  const losers = results.filter((r) => r.score === low).map((r) => r.seat).sort((a, b) => a - b)
+  const mexes = results.filter((r) => r.score === MEX).length
+  return { ...base, turn: s.turn, phase: 'roundOver', outcome: { losers, sips: 2 ** mexes } }
+}
+
+export function reduce(s: State, a: Action): State {
+  switch (a.type) {
+    case 'roll': {
+      if (s.phase !== 'turn' || s.throwsThisTurn >= s.maxThrows) return s
+      if (a.dice.length !== 2 || !a.dice.every(isDie)) return s
+      const next = { ...s, dice: a.dice, throwsThisTurn: s.throwsThisTurn + 1 }
+      const mex = score(a.dice[0], a.dice[1]) === MEX
+      return mex || next.throwsThisTurn >= s.maxThrows ? endTurn(next) : next
+    }
+    case 'stop':
+      if (s.phase !== 'turn' || s.throwsThisTurn === 0) return s
+      return endTurn(s)
+    case 'nextRound':
+      if (s.phase !== 'roundOver' || !s.outcome) return s
+      return init(s.players, s.outcome.losers[0])
+  }
+}
