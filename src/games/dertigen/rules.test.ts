@@ -49,7 +49,7 @@ describe('dertigen', () => {
     expect(s.outcome).toEqual({ kind: 'exact' })
   })
 
-  it('33: target 3, hits accumulate until a miss; next player drinks 3 + 3 x 3', () => {
+  it('33: target 3, hits accumulate until a miss; next player drinks 3 x 3', () => {
     let s = play(init(P3), roll(6, 6, 6, 5, 5, 5), all)
     expect(s.phase).toBe('target')
     expect(s.target).toBe(3)
@@ -58,16 +58,16 @@ describe('dertigen', () => {
     expect(s.targetLeft).toBe(4)
     expect(reduce(s, roll(3, 3, 3, 3, 3, 3))).toBe(s) // must roll 4
     s = play(s, roll(3, 1, 1, 1), roll(1, 1, 1))
-    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 12, overshoot: 3, collected: 3, collectedValues: [3, 3, 3] })
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 9, overshoot: 3, collected: 3, collectedValues: [3, 3, 3] })
   })
 
-  it('first target roll with 0 hits: next player still drinks the overshoot', () => {
+  it('first target roll with 0 hits: nobody drinks', () => {
     const s = play(init(P3), roll(6, 6, 6, 6, 6, 6), all, roll(1, 2, 3, 4, 5, 5))
     expect(s.target).toBe(6)
-    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 6, overshoot: 6, collected: 0, collectedValues: [] })
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 0, overshoot: 6, collected: 0, collectedValues: [] })
   })
 
-  it('power-up: six 1s saved, then go on saving 2s; next player drinks 1 + 6 x 1 + 2 x 2', () => {
+  it('power-up: six 1s saved, then go on saving 2s; next player drinks 6 x 1 + 2 x 2', () => {
     let s = play(init(P3), roll(6, 6, 6, 6, 6, 1), all, roll(1, 1, 1, 1, 1, 1))
     expect(s.phase).toBe('target')
     expect(s.poweredUp).toBe(true)
@@ -77,22 +77,22 @@ describe('dertigen', () => {
     expect(s.poweredUp).toBe(false)
     s = reduce(s, roll(1, 3, 4, 5))
     expect(s.outcome).toEqual({
-      kind: 'target', drinker: 1, sips: 11, overshoot: 1, collected: 8, collectedValues: [1, 1, 1, 1, 1, 1, 2, 2],
+      kind: 'target', drinker: 1, sips: 10, overshoot: 1, collected: 8, collectedValues: [1, 1, 1, 1, 1, 1, 2, 2],
     })
   })
 
   it('power-up stops at 6: six 6s saved ends the hunt', () => {
     const s = play(init(P3), roll(6, 6, 6, 6, 6, 6), all, roll(6, 6, 6, 6, 6, 6))
-    expect(s.outcome).toMatchObject({ kind: 'target', sips: 42, collected: 6 })
+    expect(s.outcome).toMatchObject({ kind: 'target', sips: 36, collected: 6 })
   })
 
   it('stop: the thrower ends the hunt by choice at any moment', () => {
     let s = play(init(P3), roll(6, 6, 6, 6, 5, 5), all)
-    expect(reduce(s, { type: 'stop' }).outcome).toMatchObject({ sips: 4, collected: 0 })
+    expect(reduce(s, { type: 'stop' }).outcome).toMatchObject({ sips: 0, collected: 0 })
     s = reduce(s, roll(4, 4, 1, 2, 3, 5))
     expect(s.phase).toBe('target')
     s = reduce(s, { type: 'stop' })
-    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 12, overshoot: 4, collected: 2, collectedValues: [4, 4] })
+    expect(s.outcome).toEqual({ kind: 'target', drinker: 1, sips: 8, overshoot: 4, collected: 2, collectedValues: [4, 4] })
     expect(reduce(s, { type: 'stop' })).toBe(s)
   })
 
@@ -117,7 +117,7 @@ describe('dertigen', () => {
     expect(t.phase).toBe('target')
     expect(reduce(t, keep(0))).toBe(t)
     const r = reduce(t, roll(1, 2, 3, 5, 6, 6))
-    expect(r.outcome).toMatchObject({ kind: 'target', drinker: 1, sips: 4, collected: 0 })
+    expect(r.outcome).toMatchObject({ kind: 'target', drinker: 1, sips: 0, collected: 0 })
     expect(reduce(r, roll(4))).toBe(r)
     expect(reduce(r, keep(0))).toBe(r)
   })
@@ -130,6 +130,6 @@ describe('dertigen', () => {
     s = reduce(s, roll(1))
     expect(s.target).toBe(2)
     s = reduce(s, roll(1, 1, 1, 1, 1, 1))
-    expect(s.outcome).toMatchObject({ kind: 'target', drinker: 1, sips: 7, collected: 6 })
+    expect(s.outcome).toMatchObject({ kind: 'target', drinker: 1, sips: 6, collected: 6 })
   })
 })

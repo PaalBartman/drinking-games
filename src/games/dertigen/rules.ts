@@ -67,7 +67,7 @@ function finishCollect(s: State): State {
   return { ...s, phase: 'target', target: total - GOAL, overshoot: total - GOAL, targetLeft: DICE, collected: 0, collectedValues: [], needsRoll: true }
 }
 
-/** The next player drinks the overshoot, plus the value of every saved target die. */
+/** The next player drinks the numbers on every saved target die (nothing saved: nobody drinks). */
 function endHunt(s: State): State {
   return {
     ...s,
@@ -77,7 +77,7 @@ function endHunt(s: State): State {
     outcome: {
       kind: 'target',
       drinker: (s.turn + 1) % s.players.length,
-      sips: s.overshoot + sum(s.collectedValues),
+      sips: sum(s.collectedValues),
       overshoot: s.overshoot,
       collected: s.collected,
       collectedValues: s.collectedValues,

@@ -17,7 +17,7 @@ House rules as played in the Drinking Games app (checked 2026-12-18). Six dice, 
 | Under 10 | **Duiken.** You hand out (10 − total) × 10 sips, split over the others as you like. 9 = 10 sips, 8 = 20, 7 = 30, 6 = 40. |
 | 10 to 29 | You drink the difference. 26 means 4 sips, 10 means 20 sips. |
 | Exactly 30 | Nothing happens. |
-| Over 30 | The overshoot is your **target number** (34 means target 4). The next player drinks the overshoot straight away, then you go for the target throw. |
+| Over 30 | The overshoot is your **target number** (34 means target 4). You go for the target throw: the next player drinks the dice you save. |
 
 ## The target throw (over 30)
 1. Throw all 6 dice again.
@@ -25,17 +25,17 @@ House rules as played in the Drinking Games app (checked 2026-12-18). Six dice, 
 3. Keep going as long as each throw hits at least one target, until a throw hits none.
 4. **Continue or stop:** before every throw you choose. *Continue* throws the remaining dice; *Stop* ends the hunt right there, even before the first target throw.
 5. **Power-up:** save all 6 dice and the target goes up by one (six 4s, then you save 5s with all 6 dice again). Six 6s ends the hunt.
-6. **Every saved die adds its own number** to the next player's sips. If you save nothing, they drink just the overshoot.
+6. **Every saved die adds its own number** to the next player's sips. If you save nothing (or stop straight away), nobody drinks.
 
-Next player drinks: **overshoot + the numbers on all saved dice**.
+Next player drinks: **the numbers on all saved dice added up**.
 7. The next player then takes their normal turn.
 
 ## Examples
-- Ann totals 33: target 3, so Bob already drinks 3. She saves two 3s, then one more 3, then misses: 3 × 3 = 9 more. Bob drinks 12 sips.
-- Ann totals 34: target 4. She saves all six 4s: power-up, now she saves 5s. She saves two 5s, then stops. Bob drinks 4 + 6 × 4 + 2 × 5 = 38 sips.
+- Ann totals 33: target 3. She saves two 3s, then one more 3, then misses: Bob drinks 3 × 3 = 9 sips.
+- Ann totals 34: target 4. She saves all six 4s: power-up, now she saves 5s. She saves two 5s, then stops. Bob drinks 6 × 4 + 2 × 5 = 34 sips.
 
 ## How other groups play it (online research, 2026-12-18)
-We follow drinkspel.nl for the over-30 scoring (adopted 2026-12-18): overshoot plus target dice times the target. Other differences found:
+drinkspel.nl also makes the next player drink the overshoot itself; we dropped that (Bart, 2026-12-18), so only saved dice count. Other differences found:
 - **Target dice "count double"** (PartyStart), without saying how.
 - **All 6 target dice:** drinkspel.nl lets you continue with the next number (e.g. all 2s, then go for 3s). We play this too, as the power-up (Bart, 2026-12-18).
 - **Exactly 30:** drinkspel.nl gives the thrower 5 penalty points; PartyStart says nothing or everyone drinks 1.

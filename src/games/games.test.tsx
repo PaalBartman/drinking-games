@@ -74,7 +74,7 @@ describe('game smoke tests', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Ann hands out 40 sips')
   })
 
-  it('Dertigen: Stop right after going over 30, next player drinks only the overshoot', async () => {
+  it('Dertigen: Stop right after going over 30, nobody drinks', async () => {
     const user = userEvent.setup()
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<DertigenGame players={players} onExit={() => {}} />)
@@ -83,10 +83,10 @@ describe('game smoke tests', () => {
     for (const die of screen.getAllByRole('button', { name: 'Die showing 6' })) await user.click(die)
     await user.click(btn('Set aside 6'))
     await user.click(btn('Stop here'))
-    expect(screen.getByRole('status')).toHaveTextContent('Bob drinks 6 sips')
+    expect(screen.getByRole('status')).toHaveTextContent('Nobody drinks')
   })
 
-  it('Dertigen: 36 then six 6s, next player drinks 6 + 6 x 6', async () => {
+  it('Dertigen: 36 then six 6s, next player drinks 6 x 6', async () => {
     const user = userEvent.setup()
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
     render(<DertigenGame players={players} onExit={() => {}} />)
@@ -97,7 +97,7 @@ describe('game smoke tests', () => {
     await user.click(btn('Set aside 6'))
     expect(screen.getByText('6', { selector: '.target-num' })).toBeInTheDocument()
     await user.click(btn('Continue: throw 6 dice'))
-    expect(screen.getByRole('status')).toHaveTextContent('Bob drinks 42 sips')
+    expect(screen.getByRole('status')).toHaveTextContent('Bob drinks 36 sips')
     await user.click(btn('Next turn'))
     expect(screen.getByRole('heading', { name: 'Bob' })).toBeInTheDocument()
   })

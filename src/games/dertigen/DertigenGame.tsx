@@ -101,8 +101,14 @@ export function DertigenGame({ players }: GameProps) {
         <div className="stage">{lastThrow}</div>
         {o?.kind === 'target' ? (
           <>
-            <p className="note-strong">{t.targetSum(o.overshoot, o.collectedValues)}</p>
-            <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
+            <p className="note-strong">{t.targetSum(o.collectedValues)}</p>
+            {o.sips > 0 ? (
+              <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
+            ) : (
+              <div className="callout panel" role="status" aria-live="polite">
+                <p className="callout-text">{s.nobodyDrinks}</p>
+              </div>
+            )}
           </>
         ) : (
           <p className={state.poweredUp ? 'note-strong' : 'note'}>
