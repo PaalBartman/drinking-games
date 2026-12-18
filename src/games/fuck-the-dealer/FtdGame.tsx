@@ -1,5 +1,6 @@
 import { useReducer, useState } from 'react'
 import { DrinkCallout } from '../../shared/DrinkCallout'
+import { Icon } from '../../shared/Icon'
 import { PassPhone } from '../../shared/PassPhone'
 import { PlayingCard } from '../../shared/PlayingCard'
 import { makeDeck, shuffle } from '../../shared/rng'
@@ -34,7 +35,7 @@ export function FtdGame({ players, onExit }: GameProps) {
     const o = state.outcome
     return (
       <section className="screen">
-        <p className="eyebrow">{o.kind === 'miss' ? t.kind.miss(s.card(o.guess), s.card(o.card), o.sips) : t.kind[o.kind]}</p>
+        <h1 className="result-title">{o.kind === 'miss' ? t.kind.miss(s.card(o.guess), s.card(o.card), o.sips) : t.kind[o.kind]}</h1>
         <div className="stage">
           <PlayingCard value={o.card} />
         </div>
@@ -55,13 +56,17 @@ export function FtdGame({ players, onExit }: GameProps) {
 
   return (
     <section className="screen">
-      <p className="eyebrow">
-        {t.dealer}: {dealer} · {t.cardsLeft(state.deck.length)} · {t.wrongStreak(state.wrongStreak, MISSES_TO_PASS)}
-      </p>
       <h1 className="screen-title">{guesser}</h1>
+      <ul className="stats">
+        <li>
+          {t.dealer}: {dealer}
+        </li>
+        <li>{t.cardsLeft(state.deck.length)}</li>
+        <li>{t.wrongStreak(state.wrongStreak, MISSES_TO_PASS)}</li>
+      </ul>
       {state.phase === 'guess2' && state.hint && state.firstGuess !== null ? (
-        <div className="hint" role="status">
-          <span className="hint-arrow" aria-hidden="true">{state.hint === 'higher' ? '▲' : '▼'}</span>
+        <div className="hint panel" role="status">
+          <Icon name={state.hint === 'higher' ? 'up' : 'down'} size={56} />
           <span className="hint-word">{state.hint === 'higher' ? t.higher : t.lower}</span>
           <span className="hint-than">{t.than(s.card(state.firstGuess))}</span>
         </div>

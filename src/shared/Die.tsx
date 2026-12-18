@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { s } from './strings'
 
 // Which of the 9 grid cells (row-major) carry a pip for each face.
@@ -21,16 +22,22 @@ export function Die({ value, selected = false, onToggle, hit = false }: Props) {
     </span>
   )
   const cls = `die${selected ? ' is-selected' : ''}${hit ? ' is-hit' : ''}`
+  const mark = (selected || hit) && (
+    <span className="die-mark">
+      <Icon name="check" size={18} />
+    </span>
+  )
   if (!onToggle)
     return (
       <span className={cls} role="img" aria-label={s.die(value)}>
         {face}
+        {mark}
       </span>
     )
   return (
     <button type="button" className={cls} aria-pressed={selected} aria-label={s.die(value)} onClick={onToggle}>
       {face}
-      {selected && <span className="die-mark" aria-hidden="true">✓</span>}
+      {mark}
     </button>
   )
 }

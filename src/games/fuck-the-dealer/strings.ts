@@ -1,5 +1,6 @@
 export const t = {
   title: 'Fuck the Dealer',
+  gear: '52 cards',
   tile: 'Guess the next card or drink the gap.',
   isDealer: (name: string) => `${name} is the dealer`,
   dealer: 'Dealer',

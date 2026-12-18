@@ -26,7 +26,7 @@ export function DertigenGame({ players }: GameProps) {
 
   const kept = (
     <div className="kept">
-      <p className="eyebrow">{t.total(total, state.keptValues.length)}</p>
+      <p className="status">{t.total(total, state.keptValues.length)}</p>
       <div className="dice-row dice-small" aria-label={t.keptLabel}>
         {state.keptValues.map((d, i) => (
           <Die key={i} value={d} />
@@ -91,9 +91,9 @@ export function DertigenGame({ players }: GameProps) {
   if (state.phase === 'target' || o?.kind === 'target')
     return (
       <section className="screen">
-        <p className="eyebrow">{t.over(total)}</p>
         <h1 className="screen-title">{name}</h1>
-        <div className="target">
+        <p className="status">{t.over(total)}</p>
+        <div className="target panel">
           <span className="target-label">{t.target}</span>
           <span className="target-num">{state.target}</span>
         </div>
@@ -122,11 +122,11 @@ export function DertigenGame({ players }: GameProps) {
     <section className="screen">
       <h1 className="screen-title">{name}</h1>
       {kept}
-      <p className="big-label">{o?.kind === 'exact' ? t.exact : t.under(total)}</p>
+      <p className="verdict">{o?.kind === 'exact' ? t.exact : t.under(total)}</p>
       {o?.kind === 'under' ? (
         <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
       ) : (
-        <div className="callout" role="status" aria-live="polite">
+        <div className="callout panel" role="status" aria-live="polite">
           <p className="callout-text">{s.nobodyDrinks}</p>
         </div>
       )}

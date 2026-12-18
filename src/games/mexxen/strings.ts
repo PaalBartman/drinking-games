@@ -1,5 +1,6 @@
 export const t = {
   title: 'Mexxen',
+  gear: '2 dice',
   tile: 'Two dice. Lowest throw drinks.',
   throwOf: (n: number, max: number) => `Throw ${n} of ${max}`,
   firstSets: 'Your throws set the max for this round',

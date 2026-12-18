@@ -9,8 +9,12 @@ export function Home({ playerCount, onPick, onPlayers }: { playerCount: number; 
       <ul className="tiles">
         {games.map(({ meta }) => (
           <li key={meta.id}>
-            <button className="tile" onClick={() => onPick(meta.id)}>
-              <span className="tile-title">{meta.title}</span>
+            <button className="tile panel" onClick={() => onPick(meta.id)}>
+              <span className="tile-head">
+                <span className="tile-title">{meta.title}</span>
+                <span className="leader" aria-hidden="true" />
+                <span className="tile-gear">{meta.gear}</span>
+              </span>
               <span className="tile-text">{meta.tile}</span>
             </button>
           </li>

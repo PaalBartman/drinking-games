@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { MAX_PLAYERS, MIN_PLAYERS, addPlayer, loadPlayers, movePlayer, removePlayer, savePlayers } from './players'
+import { Icon } from './Icon'
 import { s } from './strings'
 
 export function PlayerSetup({ onDone }: { onDone: (players: string[]) => void }) {
@@ -48,13 +49,13 @@ export function PlayerSetup({ onDone }: { onDone: (players: string[]) => void })
             <span className="seat" aria-hidden="true">{i + 1}</span>
             <span className="player-name">{p}</span>
             <button className="icon-btn" aria-label={s.moveUp(p)} disabled={i === 0} onClick={() => update(movePlayer(players, i, -1))}>
-              ↑
+              <Icon name="up" />
             </button>
             <button className="icon-btn" aria-label={s.moveDown(p)} disabled={i === players.length - 1} onClick={() => update(movePlayer(players, i, 1))}>
-              ↓
+              <Icon name="down" />
             </button>
             <button className="icon-btn" aria-label={s.remove(p)} onClick={() => update(removePlayer(players, i))}>
-              ×
+              <Icon name="x" />
             </button>
           </li>
         ))}

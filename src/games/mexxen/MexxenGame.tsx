@@ -23,9 +23,10 @@ export function MexxenGame({ players }: GameProps) {
         <ol className="results">
           {state.results.map((r) => (
             <li key={r.seat} className={losers.includes(r.seat) ? 'is-loser' : undefined}>
-              <span>{players[r.seat]}</span>
-              <span className="result-score">{label(r.score)}</span>
+              <span className="result-name">{players[r.seat]}</span>
               {losers.includes(r.seat) && <span className="tag">{t.lowest}</span>}
+              <span className="leader" aria-hidden="true" />
+              <span className="result-score">{label(r.score)}</span>
             </li>
           ))}
         </ol>
@@ -59,8 +60,8 @@ export function MexxenGame({ players }: GameProps) {
   const n = state.throwsThisTurn
   return (
     <section className="screen">
-      <p className="eyebrow">{t.throwOf(Math.min(n + 1, state.maxThrows), state.maxThrows)}</p>
       <h1 className="screen-title">{name}</h1>
+      <p className="status">{t.throwOf(Math.min(n + 1, state.maxThrows), state.maxThrows)}</p>
       {state.turn === 0 && <p className="note">{t.firstSets}</p>}
       <div className="stage">
         <div className="dice-row dice-big">

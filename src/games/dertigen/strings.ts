@@ -1,5 +1,6 @@
 export const t = {
   title: 'Dertigen',
+  gear: '6 dice',
   tile: 'Six dice. Aim for 30 or pass the pain on.',
   goal: 'Set aside at least one die each throw. Under 30: drink the gap. Over 30: hunt the target.',
   total: (sum: number, kept: number) => `Total ${sum} · ${kept}/6 kept`,
