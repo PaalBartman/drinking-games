@@ -1,0 +1,40 @@
+# Dertigen: handbook
+
+House rules as played in the Drinking Games app (checked 2026-12-18). Six dice, aim for 30.
+
+## What you need
+- 2 or more players. The app rolls the 6 dice.
+
+## Your turn
+1. Throw all 6 dice.
+2. After every throw, **set aside at least one die**. Throw the rest again.
+3. Keep going until all 6 dice are set aside (at most 6 throws).
+4. Add up the 6 dice. The total is between 6 and 36.
+
+## Who drinks
+| Total | What happens |
+| --- | --- |
+| Under 30 | You drink the difference. 26 means 4 sips. Up to 24 sips. |
+| Exactly 30 | Nothing happens. |
+| Over 30 | The overshoot is your **target number** (34 means target 4). Go to the target throw. |
+
+## The target throw (over 30)
+1. Throw all 6 dice again.
+2. Keep every die that shows the target number. Throw the rest.
+3. Keep going as long as each throw hits at least one target, until a throw hits none or all 6 are kept.
+4. **The next player drinks 1 sip for every target die you collected.** If the first throw hits nothing, they drink 0.
+5. The next player then takes their normal turn.
+
+## Example
+Ann totals 33: target 3. She throws two 3s, then one more 3, then none. Bob drinks 3 sips, then it's Bob's turn.
+
+## How other groups play it (online research, 2026-12-18)
+Our version is lighter than the classic. Differences found:
+- **Over 30, the overshoot also goes to the next player** (drinkspel.nl): 32 means the next player gets 2 straight away, before the target throw.
+- **Target dice count times the target** (drinkspel.nl): 4 dice of target 2 = 8, not 4. PartyStart says the target dice "count double". We count 1 sip per die.
+- **All 6 target dice:** drinkspel.nl lets you continue with the next number (e.g. all 2s, then go for 3s).
+- **Exactly 30:** drinkspel.nl gives the thrower 5 penalty points; PartyStart says nothing or everyone drinks 1.
+- **Points instead of sips** (drinkspel.nl): penalty points are kept on paper, 10 points = 1 glass.
+- **Extra rules** (drinkspel.nl): a *street* (1 to 6) gives everyone else 10 points; going for low and totalling under 10 gives everyone 10 points.
+
+Sources: [drinkspel.nl](https://drinkspel.nl/dertigen) · [PartyStart](https://partystart.app/nl/drankspellen/dertigen/)
