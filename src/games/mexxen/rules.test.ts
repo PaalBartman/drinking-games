@@ -31,16 +31,16 @@ describe('mexxen score', () => {
 
 describe('mexxen round', () => {
   it('first player stopping after 2 sets max 2 for others', () => {
-    let s = play(init(P3), roll(3, 1), roll(4, 2), stop)
+    let s = play(init(P3), roll(3, 2), roll(4, 2), stop)
     expect(s.maxThrows).toBe(2)
     expect(s.turn).toBe(1)
-    s = play(s, roll(3, 1), roll(3, 2))
+    s = play(s, roll(3, 2), roll(3, 2))
     expect(s.turn).toBe(2) // turn ended automatically at 2 throws
     expect(reduce(s, stop)).toBe(s) // no throws yet for player 3
   })
 
   it('rejects a 3rd roll when max is 2', () => {
-    const s = play(init(['A', 'B']), roll(3, 1), roll(4, 2), stop, roll(3, 1))
+    const s = play(init(['A', 'B']), roll(3, 2), roll(4, 2), stop, roll(3, 2))
     // Player B has 1 throw; second roll ends the turn; a third roll is impossible
     const after = reduce(s, roll(5, 4))
     expect(after.phase).toBe('roundOver')
@@ -48,9 +48,9 @@ describe('mexxen round', () => {
   })
 
   it('last throw counts, not the best', () => {
-    const s = play(init(['A', 'B']), roll(6, 5), roll(3, 1), stop, roll(4, 1), roll(5, 1))
-    expect(s.results[0].score).toBe(31)
-    expect(s.outcome).toEqual({ losers: [0], sips: 1 })
+    const s = play(init(['A', 'B']), roll(6, 5), roll(3, 2), stop, roll(4, 1), roll(5, 1))
+    expect(s.results[0].score).toBe(32)
+    expect(s.outcome).toEqual({ losers: [0], sips: 2 })
   })
 
   it('first player Mex on throw 1 sets max 1', () => {
@@ -60,25 +60,25 @@ describe('mexxen round', () => {
   })
 
   it('ties for lowest: all tied lose', () => {
-    const s = play(init(P3), roll(3, 1), stop, roll(1, 3), roll(6, 6))
-    expect(s.outcome).toEqual({ losers: [0, 1], sips: 1 })
+    const s = play(init(P3), roll(3, 2), stop, roll(2, 3), roll(6, 6))
+    expect(s.outcome).toEqual({ losers: [0, 1], sips: 2 })
   })
 
   it('sips double per Mex in final results', () => {
-    const one = play(init(P3), roll(3, 1), stop, roll(2, 1), roll(6, 6))
-    expect(one.outcome!.sips).toBe(2)
+    const one = play(init(P3), roll(3, 2), stop, roll(2, 1), roll(6, 6))
+    expect(one.outcome!.sips).toBe(4)
     const two = play(init(P3), roll(2, 1), roll(1, 2), roll(4, 1))
-    expect(two.outcome).toEqual({ losers: [2], sips: 4 })
+    expect(two.outcome).toEqual({ losers: [2], sips: 8 })
   })
 
-  it('all Mex: everyone loses, 2^n sips', () => {
+  it('all Mex: everyone loses, 2 x 2^n sips', () => {
     const s = play(init(P3), roll(2, 1), roll(2, 1), roll(1, 2))
-    expect(s.outcome).toEqual({ losers: [0, 1, 2], sips: 8 })
+    expect(s.outcome).toEqual({ losers: [0, 1, 2], sips: 16 })
   })
 
   it('next round starts with the first tied loser in seat order', () => {
     // starter 1: order 1,2,0. Seats 2 and 0 tie lowest.
-    const s = play(init(P3, 1), roll(6, 6), stop, roll(3, 1), roll(3, 1))
+    const s = play(init(P3, 1), roll(6, 6), stop, roll(3, 2), roll(3, 2))
     expect(s.outcome!.losers).toEqual([0, 2])
     const n = reduce(s, { type: 'nextRound' })
     expect(n.starter).toBe(0)
@@ -92,22 +92,22 @@ describe('mexxen round', () => {
     expect(reduce(s0, stop)).toBe(s0)
     expect(reduce(s0, { type: 'nextRound' })).toBe(s0)
     expect(reduce(s0, roll(0, 7))).toBe(s0)
-    const over = play(s0, roll(3, 1), stop, roll(3, 1), roll(3, 1))
+    const over = play(s0, roll(3, 2), stop, roll(3, 2), roll(3, 2))
     expect(over.phase).toBe('roundOver')
     expect(reduce(over, roll(4, 4))).toBe(over)
     expect(reduce(over, stop)).toBe(over)
   })
 
   it('a Mex by a later player ends their turn early; others still get the full max', () => {
-    let s = play(init(P3), roll(3, 1), roll(4, 2), roll(5, 1))
+    let s = play(init(P3), roll(3, 2), roll(4, 2), roll(5, 1))
     expect(s.maxThrows).toBe(3)
     s = reduce(s, roll(1, 2))
     expect(s.turn).toBe(2)
     expect(s.results[1].score).toBe(MEX)
     s = play(s, roll(3, 2), roll(4, 1))
     expect(s.turn).toBe(2) // third player can still throw a 3rd time
-    s = reduce(s, roll(3, 1))
-    expect(s.outcome).toEqual({ losers: [2], sips: 2 })
+    s = reduce(s, roll(3, 2))
+    expect(s.outcome).toEqual({ losers: [2], sips: 4 })
   })
 })
 

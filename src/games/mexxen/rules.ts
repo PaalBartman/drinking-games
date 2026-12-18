@@ -11,6 +11,17 @@ export function score(a: number, b: number): number {
 
 export const label = (s: number): string => (s === MEX ? 'MEXX!' : String(s))
 
+/** Things that happen on a single throw, shown right away. */
+export type Event =
+  | { kind: 'give'; seat: number } // threw 31: hand out a sip; the throw doesn't count
+  | { kind: 'knightDrinks'; knight: number } // a double was thrown
+  | { kind: 'newKnight'; seat: number } // 1-1 by someone who isn't the knight
+  | { kind: 'allButKnight'; knight: number } // the knight threw 1-1 again
+
+export const SIP = 1
+export const BASE_SIPS = 2
+export const GIVE = 31
+
 export type Result = { seat: number; dice: [number, number]; score: number }
 export type Outcome = { losers: number[]; sips: number }
 
@@ -24,6 +35,10 @@ export type State = {
   dice: [number, number] | null
   /** Index of the die left on the table for the next throw, if any. */
   held: 0 | 1 | null
+  /** Seat of the knight (made by throwing 1-1); stays across rounds. */
+  knight: number | null
+  /** What the last throw set off. */
+  events: Event[]
   /** A die may be left on the table only once per turn. */
   holdUsed: boolean
   results: Result[]
@@ -39,7 +54,7 @@ export type Action =
 
 export const FIRST_MAX = 3
 
-export function init(players: string[], starter = 0): State {
+export function init(players: string[], starter = 0, knight: number | null = null): State {
   const n = players.length
   return {
     players,
@@ -50,6 +65,8 @@ export function init(players: string[], starter = 0): State {
     maxThrows: FIRST_MAX,
     dice: null,
     held: null,
+    knight,
+    events: [],
     holdUsed: false,
     results: [],
     phase: 'turn',
@@ -68,7 +85,7 @@ function endTurn(s: State): State {
   const low = Math.min(...results.map((r) => r.score))
   const losers = results.filter((r) => r.score === low).map((r) => r.seat).sort((a, b) => a - b)
   const mexes = results.filter((r) => r.score === MEX).length
-  return { ...base, turn: s.turn, phase: 'roundOver', outcome: { losers, sips: 2 ** mexes } }
+  return { ...base, turn: s.turn, phase: 'roundOver', outcome: { losers, sips: BASE_SIPS * 2 ** mexes } }
 }
 
 export function reduce(s: State, a: Action): State {
@@ -79,8 +96,22 @@ export function reduce(s: State, a: Action): State {
       // A held die stays on the table; only the other die is rolled.
       const dice: [number, number] =
         s.held === null || !s.dice ? a.dice : s.held === 0 ? [s.dice[0], a.dice[1]] : [a.dice[0], s.dice[1]]
-      const next = { ...s, dice, held: null, holdUsed: s.holdUsed || s.held !== null, throwsThisTurn: s.throwsThisTurn + 1 }
-      const mex = score(dice[0], dice[1]) === MEX
+      const seat = s.order[s.turn]
+      const sc = score(dice[0], dice[1])
+      const events: Event[] = []
+      let knight = s.knight
+      if (sc === GIVE) events.push({ kind: 'give', seat })
+      if (sc === 100 && knight === seat) events.push({ kind: 'allButKnight', knight: seat })
+      else if (sc % 100 === 0 && sc < MEX && knight !== null) events.push({ kind: 'knightDrinks', knight })
+      if (sc === 100 && knight !== seat) {
+        knight = seat
+        events.push({ kind: 'newKnight', seat })
+      }
+      const holdUsed = s.holdUsed || s.held !== null
+      // 31 doesn't count as a throw: hand out a sip and throw again.
+      if (sc === GIVE) return { ...s, dice, held: null, holdUsed, knight, events }
+      const next = { ...s, dice, held: null, holdUsed, knight, events, throwsThisTurn: s.throwsThisTurn + 1 }
+      const mex = sc === MEX
       return mex || next.throwsThisTurn >= s.maxThrows ? endTurn(next) : next
     }
     case 'hold':
@@ -88,10 +119,11 @@ export function reduce(s: State, a: Action): State {
       if (s.phase !== 'turn' || !s.dice || s.holdUsed || (a.index !== 0 && a.index !== 1)) return s
       return { ...s, held: s.held === a.index ? null : a.index }
     case 'stop':
-      if (s.phase !== 'turn' || s.throwsThisTurn === 0) return s
+      if (s.phase !== 'turn' || s.throwsThisTurn === 0 || !s.dice) return s
+      if (score(s.dice[0], s.dice[1]) === GIVE) return s // a 31 must be thrown over
       return endTurn(s)
     case 'nextRound':
       if (s.phase !== 'roundOver' || !s.outcome) return s
-      return init(s.players, s.outcome.losers[0])
+      return init(s.players, s.outcome.losers[0], s.knight)
   }
 }

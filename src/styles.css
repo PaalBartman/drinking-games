@@ -486,6 +486,10 @@ input {
   text-align: center;
 }
 
+.pass .note-strong {
+  color: var(--ink);
+}
+
 .pass-score {
   font-stretch: 70%;
   font-weight: 850;

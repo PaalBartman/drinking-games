@@ -21,23 +21,23 @@ describe('game smoke tests', () => {
     let clock = 0
     vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000)) // throws are seconds apart, not double taps
     const r = vi.spyOn(Math, 'random')
-    // Ann 3,1 = 31; Bob 6,5; Cat 6,5
-    for (const v of [0.4, 0, 0.9, 0.7, 0.9, 0.7]) r.mockReturnValueOnce(v)
+    // Ann 3,2 = 32; Bob 6,5; Cat 6,5
+    for (const v of [0.4, 0.2, 0.9, 0.7, 0.9, 0.7]) r.mockReturnValueOnce(v)
     render(<MexxenGame players={players} onExit={() => {}} />)
     expect(screen.getByRole('heading', { name: 'Ann' })).toBeInTheDocument()
     await user.click(btn("I'm ready"))
     await user.click(btn('Throw'))
-    expect(screen.getByText('31')).toBeInTheDocument()
+    expect(screen.getByText('32')).toBeInTheDocument()
     await user.click(btn('Stop, this is my score'))
     expect(screen.getByText('Ann threw')).toBeInTheDocument()
-    expect(screen.getByText('31')).toBeInTheDocument()
+    expect(screen.getByText('32')).toBeInTheDocument()
     await user.click(btn("I'm ready"))
     await user.click(btn('Throw'))
     expect(screen.getByText('Bob threw')).toBeInTheDocument()
     expect(screen.getByText('65')).toBeInTheDocument()
     await user.click(btn("I'm ready"))
     await user.click(btn('Throw'))
-    expect(screen.getByRole('status')).toHaveTextContent('Ann drinks 1 sip')
+    expect(screen.getByRole('status')).toHaveTextContent('Ann drinks 2 sips')
     await user.click(btn('Next round'))
     expect(screen.getByRole('heading', { name: 'Ann' })).toBeInTheDocument()
   })

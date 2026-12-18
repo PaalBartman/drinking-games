@@ -2,10 +2,53 @@ import { useReducer, useRef, useState } from 'react'
 import { Die } from '../../shared/Die'
 import { DrinkCallout } from '../../shared/DrinkCallout'
 import { PassPhone } from '../../shared/PassPhone'
+import { s as shared } from '../../shared/strings'
 import { rollDice } from '../../shared/rng'
 import type { GameProps } from '../types'
-import { MEX, init, label, reduce, score } from './rules'
+import { MEX, SIP, init, label, reduce, score } from './rules'
+import type { Event } from './rules'
 import { t } from './strings'
+
+/** What the last throw set off: 31, doubles and the knight. */
+function Events({ events, players, compact = false }: { events: Event[]; players: string[]; compact?: boolean }) {
+  return events.map((e, i) => {
+    if (compact) return <p key={i} className="note-strong">{eventText(e, players)}</p>
+    switch (e.kind) {
+      case 'give':
+        return <p key={i} className="note-strong">{t.give(players[e.seat])}</p>
+      case 'newKnight':
+        return <p key={i} className="note-strong">{t.newKnight(players[e.seat])}</p>
+      case 'knightDrinks':
+        return (
+          <div key={i}>
+            <p className="note-strong">{t.doubleKnight}</p>
+            <DrinkCallout names={[players[e.knight]]} sips={SIP} />
+          </div>
+        )
+      case 'allButKnight':
+        return (
+          <div key={i}>
+            <p className="note-strong">{t.allButKnight(players[e.knight])}</p>
+            <DrinkCallout names={players.filter((_, s) => s !== e.knight)} sips={SIP} />
+          </div>
+        )
+    }
+  })
+}
+
+/** One line per event, for the pass screen. */
+function eventText(e: Event, players: string[]): string {
+  switch (e.kind) {
+    case 'give':
+      return t.give(players[e.seat])
+    case 'newKnight':
+      return t.newKnight(players[e.seat])
+    case 'knightDrinks':
+      return `${t.doubleKnight}: ${shared.drinks([players[e.knight]], SIP)}`
+    case 'allButKnight':
+      return `${t.allButKnight(players[e.knight])}: ${shared.drinks(players.filter((_, s) => s !== e.knight), SIP)}`
+  }
+}
 
 export function MexxenGame({ players }: GameProps) {
   const [state, dispatch] = useReducer(reduce, players, init)
@@ -38,6 +81,7 @@ export function MexxenGame({ players }: GameProps) {
             </li>
           ))}
         </ol>
+        <Events events={state.events} players={players} />
         <DrinkCallout names={losers.map((i) => players[i])} sips={sips} />
         {mexes > 0 && <p className="note">{t.mexDoubles(mexes)}</p>}
         <div className="bottom">
@@ -68,6 +112,7 @@ export function MexxenGame({ players }: GameProps) {
               ))}
             </div>
             <p className="pass-score">{label(last.score)}</p>
+            <Events events={state.events} players={players} compact />
           </>
         )}
       </PassPhone>
@@ -78,7 +123,10 @@ export function MexxenGame({ players }: GameProps) {
     <section className="screen">
       <h1 className="screen-title">{name}</h1>
       <p className="status">{n === 0 ? t.upTo(state.maxThrows) : t.thrownOf(n, state.maxThrows)}</p>
-      <p className="note">{state.turn === 0 ? t.firstSets : t.maxSet(players[state.order[0]], state.maxThrows)}</p>
+      <p className="note">
+        {state.turn === 0 ? t.firstSets : t.maxSet(players[state.order[0]], state.maxThrows)}
+        {state.knight !== null && <> · {t.knightIs(players[state.knight])}</>}
+      </p>
       <div className="stage">
         <div className="dice-row dice-big">
           {state.dice ? (
@@ -95,6 +143,7 @@ export function MexxenGame({ players }: GameProps) {
           )}
         </div>
         {state.dice && <p className="big-label">{label(score(...state.dice))}</p>}
+        {state.dice && <Events events={state.events} players={players} />}
         {state.dice && <p className="note">{state.holdUsed ? t.holdUsedUp : state.held === null ? t.holdHint : t.holding}</p>}
       </div>
       <div className="bottom">
