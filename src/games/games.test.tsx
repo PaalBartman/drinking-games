@@ -44,6 +44,7 @@ describe('game smoke tests', () => {
 
   it('Mexxen: a double tap on Throw counts as one throw', async () => {
     const user = userEvent.setup()
+    vi.spyOn(Math, 'random').mockReturnValue(0.99) // 6-6: a random MEXX! or 31 would end or repeat the throw
     render(<MexxenGame players={players} onExit={() => {}} />)
     await user.click(btn("I'm ready"))
     await user.dblClick(btn('Throw'))

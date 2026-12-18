@@ -20,3 +20,7 @@ This applies to every game folder in `src/games/`. A new game is not done until 
 
 ## Choosing options
 Only offer a rule that groups really play differently, as found in the handbook research or asked for by a player. Each option doubles the cases the game must get right, so add a test for every option.
+
+## Home button (every game)
+- The bar above every game screen, including the pass-the-phone screen, has a **Home** button. It's shared (`src/shared/GameBar.tsx`), so no game builds its own.
+- Before the game has started (the rules screen), Home asks "Leave?" first. Once the game has started, Home goes straight back to the menu.

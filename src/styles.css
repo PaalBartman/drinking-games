@@ -433,6 +433,17 @@ input {
   color: var(--yellow);
 }
 
+.leave {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.leave-ask {
+  font-weight: 700;
+  font-size: 15px;
+}
+
 .quit {
   min-height: 48px;
   min-width: 64px;
@@ -446,6 +457,16 @@ input {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
+}
+
+.quit.quit-yes {
+  background: var(--yellow);
+  border-color: var(--yellow-rim);
+  color: var(--ink);
+}
+
+.leave {
+  margin-left: auto;
 }
 
 /* ---------- Pass the phone: the whole screen lights up ---------- */
@@ -462,9 +483,27 @@ input {
   animation: light-on 520ms steps(1, end) both;
 }
 
-/* The game bar sits above; let the pass screen own the viewport. */
+/* The pass screen owns the viewport; the game bar floats on top of it so Home stays reachable. */
+.app:has(> .pass) {
+  position: relative;
+}
+
 .game-bar:has(+ .pass) {
-  display: none;
+  position: absolute;
+  z-index: 1;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  margin: 0;
+}
+
+.game-bar:has(+ .pass) .game-name {
+  color: var(--ink);
+}
+
+.game-bar:has(+ .pass) .quit {
+  border-color: var(--ink-soft);
+  color: var(--ink);
 }
 
 .pass-note {

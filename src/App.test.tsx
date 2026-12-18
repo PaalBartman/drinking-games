@@ -29,7 +29,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Play: Standard' }))
     expect(screen.getByText('Pass the phone to')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Ann' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Quit' }))
+    await user.click(screen.getByRole('button', { name: 'Home' }))
     expect(screen.getByRole('button', { name: 'Players (2)' })).toBeInTheDocument()
   })
 
@@ -75,7 +75,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Save and play' }))
     expect(JSON.parse(localStorage.getItem('dg.rules.dertigen')!)).toMatchObject({ duiken: true, powerUp: false })
     expect(screen.getByText('Pass the phone to')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Quit' }))
+    await user.click(screen.getByRole('button', { name: 'Home' }))
     await act(async () => {
       location.hash = '#/play/dertigen'
       dispatchEvent(new HashChangeEvent('hashchange'))
@@ -97,5 +97,28 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Back to standard' }))
     await user.click(screen.getByRole('button', { name: 'Save and play' }))
     expect(localStorage.getItem('dg.rules.mexxen')).toBeNull()
+  })
+
+  it('Home: asks before the game has started, leaves at once after', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('dg.players', JSON.stringify(['Ann', 'Bob']))
+    location.hash = '#/play/dertigen'
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Home' }))
+    expect(screen.getByText('Leave?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Stay' }))
+    expect(screen.getByText('Standard rules')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Home' }))
+    await user.click(screen.getByRole('button', { name: 'Leave' }))
+    expect(screen.getByRole('button', { name: 'Players (2)' })).toBeInTheDocument()
+    await act(async () => {
+      location.hash = '#/play/dertigen'
+      dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    await user.click(screen.getByRole('button', { name: 'Play: Standard' }))
+    expect(screen.getByText('Pass the phone to')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Home' }))
+    expect(screen.queryByText('Leave?')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Players (2)' })).toBeInTheDocument()
   })
 })

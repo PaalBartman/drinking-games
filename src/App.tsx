@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
+import { GameBar } from './shared/GameBar'
 import { Home } from './games/Home'
 import { findGame } from './games/registry'
 import { PlayerSetup } from './shared/PlayerSetup'
 import { RulesScreen } from './shared/RulesScreen'
 import type { RuleSet } from './shared/rules'
 import { MIN_PLAYERS, loadPlayers } from './shared/players'
-import { s } from './shared/strings'
 
 type Screen = { kind: 'home' } | { kind: 'setup'; then?: string } | { kind: 'game'; id: string }
 
@@ -57,27 +57,16 @@ export default function App() {
 
   if (screen.kind === 'game') {
     const game = findGame(screen.id)!
-    if (picked?.id !== game.meta.id)
-      return (
-        <main className="app">
-          <header className="game-bar">
-            <span className="game-name">{game.meta.title}</span>
-            <button className="quit" onClick={() => go('#/')}>
-              {s.quit}
-            </button>
-          </header>
-          <RulesScreen game={game} storage={localStorage} onPlay={(rules) => setPicked({ id: game.meta.id, rules })} />
-        </main>
-      )
+    const rules = picked?.id === game.meta.id ? picked.rules : null
+    const started = rules !== null
     return (
       <main className="app">
-        <header className="game-bar">
-          <span className="game-name">{game.meta.title}</span>
-          <button className="quit" onClick={() => go('#/')}>
-            {s.quit}
-          </button>
-        </header>
-        <game.Component key={game.meta.id} players={players} rules={picked.rules} onExit={() => go('#/')} />
+        <GameBar title={game.meta.title} started={started} onHome={() => go('#/')} />
+        {rules ? (
+          <game.Component key={game.meta.id} players={players} rules={rules} onExit={() => go('#/')} />
+        ) : (
+          <RulesScreen game={game} storage={localStorage} onPlay={(rules) => setPicked({ id: game.meta.id, rules })} />
+        )}
       </main>
     )
   }
