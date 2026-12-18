@@ -8,7 +8,7 @@ export const t = {
   pick: 'Tap the dice to set aside',
   setAside: (n: number) => (n === 0 ? 'Pick at least one die' : `Set aside ${n}`),
   under: (sum: number) => `${sum}. Short of 30.`,
-  exact: 'Exactly 30',
+  exact: (sum: number) => `Exactly ${sum}`,
   dive: (sum: number) => `${sum}. Duiken!`,
   diveGive: (name: string, sips: number) => `${name} hands out ${sips} sips`,
   diveRule: (sum: number, sips: number) => `Under 10: ${10 - sum} × 10 = ${sips}. Split them over the others however you like.`,

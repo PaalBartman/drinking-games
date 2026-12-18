@@ -39,9 +39,14 @@ describe('dertigen', () => {
     expect(play(init(P3), roll(1, 1, 1, 1, 1, 1), all).outcome).toEqual({ kind: 'dive', giver: 0, sips: 40 })
   })
 
-  it('exactly 10 is not Duiken: thrower drinks 20', () => {
+  it('exactly 10: nobody drinks, like 30', () => {
     const s = play(init(P3), roll(1, 1, 1, 1, 1, 5), all)
-    expect(s.outcome).toEqual({ kind: 'under', drinker: 0, sips: 20 })
+    expect(s.outcome).toEqual({ kind: 'exact' })
+  })
+
+  it('11 is a normal short total: thrower drinks 19', () => {
+    const s = play(init(P3), roll(1, 1, 1, 1, 1, 6), all)
+    expect(s.outcome).toEqual({ kind: 'under', drinker: 0, sips: 19 })
   })
 
   it('exactly 30: nobody drinks', () => {

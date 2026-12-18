@@ -62,6 +62,7 @@ function finishCollect(s: State): State {
   const total = sum(s.keptValues)
   if (total < DIVE)
     return { ...s, phase: 'result', outcome: { kind: 'dive', giver: s.turn, sips: (DIVE - total) * DIVE_FACTOR } }
+  if (total === DIVE) return { ...s, phase: 'result', outcome: { kind: 'exact' } }
   if (total < GOAL) return { ...s, phase: 'result', outcome: { kind: 'under', drinker: s.turn, sips: GOAL - total } }
   if (total === GOAL) return { ...s, phase: 'result', outcome: { kind: 'exact' } }
   return { ...s, phase: 'target', target: total - GOAL, overshoot: total - GOAL, targetLeft: DICE, collected: 0, collectedValues: [], needsRoll: true }
