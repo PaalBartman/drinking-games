@@ -14,7 +14,8 @@ House rules as played in the Drinking Games app (checked 2026-12-18). Six dice, 
 ## Who drinks
 | Total | What happens |
 | --- | --- |
-| Under 30 | You drink the difference. 26 means 4 sips. Up to 24 sips. |
+| Under 10 | **Duiken.** You hand out (10 − total) × 10 sips, split over the others as you like. 9 = 10 sips, 8 = 20, 7 = 30, 6 = 40. |
+| 10 to 29 | You drink the difference. 26 means 4 sips, 10 means 20 sips. |
 | Exactly 30 | Nothing happens. |
 | Over 30 | The overshoot is your **target number** (34 means target 4). The next player drinks the overshoot straight away, then you go for the target throw. |
 
@@ -36,6 +37,6 @@ We follow drinkspel.nl for the over-30 scoring (adopted 2026-12-18): overshoot p
 - **All 6 target dice:** drinkspel.nl lets you continue with the next number (e.g. all 2s, then go for 3s).
 - **Exactly 30:** drinkspel.nl gives the thrower 5 penalty points; PartyStart says nothing or everyone drinks 1.
 - **Points instead of sips** (drinkspel.nl): penalty points are kept on paper, 10 points = 1 glass.
-- **Extra rules** (drinkspel.nl): a *street* (1 to 6) gives everyone else 10 points; going for low and totalling under 10 gives everyone 10 points.
+- **Extra rules** (drinkspel.nl): a *street* (1 to 6) gives everyone else 10 points; going for low and totalling under 10 gives everyone 10 points. We use Bart's own Duiken rule instead (added 2026-12-18): under 10 hands out (10 − total) × 10 sips.
 
 Sources: [drinkspel.nl](https://drinkspel.nl/dertigen) · [PartyStart](https://partystart.app/nl/drankspellen/dertigen/)

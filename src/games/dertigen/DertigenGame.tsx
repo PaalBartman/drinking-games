@@ -125,8 +125,13 @@ export function DertigenGame({ players }: GameProps) {
     <section className="screen">
       <h1 className="screen-title">{name}</h1>
       {kept}
-      <p className="verdict">{o?.kind === 'exact' ? t.exact : t.under(total)}</p>
-      {o?.kind === 'under' ? (
+      <p className="verdict">{o?.kind === 'exact' ? t.exact : o?.kind === 'dive' ? t.dive(total) : t.under(total)}</p>
+      {o?.kind === 'dive' ? (
+        <div className="callout panel" role="status" aria-live="polite">
+          <p className="callout-text">{t.diveGive(players[o.giver], o.sips)}</p>
+          <p className="note-strong">{t.diveRule(total, o.sips)}</p>
+        </div>
+      ) : o?.kind === 'under' ? (
         <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
       ) : (
         <div className="callout panel" role="status" aria-live="polite">

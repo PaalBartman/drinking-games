@@ -1,8 +1,12 @@
 export const GOAL = 30
 export const DICE = 6
+/** Duiken: a total under this hands out (DIVE - total) × DIVE_FACTOR sips. */
+export const DIVE = 10
+export const DIVE_FACTOR = 10
 
 export type Outcome =
   | { kind: 'under'; drinker: number; sips: number }
+  | { kind: 'dive'; giver: number; sips: number }
   | { kind: 'exact' }
   | { kind: 'target'; drinker: number; sips: number; overshoot: number; collected: number }
 
@@ -47,6 +51,8 @@ export const diceToRoll = (s: State) => (s.phase === 'target' ? s.targetLeft : D
 
 function finishCollect(s: State): State {
   const total = sum(s.keptValues)
+  if (total < DIVE)
+    return { ...s, phase: 'result', outcome: { kind: 'dive', giver: s.turn, sips: (DIVE - total) * DIVE_FACTOR } }
   if (total < GOAL) return { ...s, phase: 'result', outcome: { kind: 'under', drinker: s.turn, sips: GOAL - total } }
   if (total === GOAL) return { ...s, phase: 'result', outcome: { kind: 'exact' } }
   return { ...s, phase: 'target', target: total - GOAL, targetLeft: DICE, collected: 0, needsRoll: true }

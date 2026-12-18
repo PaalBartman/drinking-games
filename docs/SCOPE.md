@@ -38,5 +38,6 @@ Not in v1: multi-phone join (code/QR, Supabase later), accounts, other languages
 - Mexxen: only a die showing 1 or 2 may be left on the table (once per turn).
 - Fuck the Dealer: ace is low (A = 1 ... K = 13).
 - Dertigen over 30: the next player drinks the overshoot plus (target dice collected x target).
+- Dertigen Duiken (Bart's own rule): a total under 10 hands out (10 - total) x 10 sips; exactly 10 still drinks 20.
 - Kept as is: MEXX! doubling; Bart's knight rule (every double incl. 1-1, 1 sip).
 See src/games/<game>/HANDBOOK.md for the full rules per game.
