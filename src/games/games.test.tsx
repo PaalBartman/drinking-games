@@ -28,7 +28,7 @@ describe('game smoke tests', () => {
     await user.click(btn("I'm ready"))
     await user.click(btn('Throw'))
     expect(screen.getByText('31')).toBeInTheDocument()
-    await user.click(btn('Keep this'))
+    await user.click(btn('Stop, this is my score'))
     expect(screen.getByText('Ann threw')).toBeInTheDocument()
     expect(screen.getByText('31')).toBeInTheDocument()
     await user.click(btn("I'm ready"))
@@ -47,7 +47,7 @@ describe('game smoke tests', () => {
     render(<MexxenGame players={players} onExit={() => {}} />)
     await user.click(btn("I'm ready"))
     await user.dblClick(btn('Throw'))
-    expect(screen.getByText(/2 of 3/i)).toBeInTheDocument()
+    expect(screen.getByText('1 of 3 thrown')).toBeInTheDocument()
   })
 
   it('Fuck the Dealer: right first time, dealer drinks 4', async () => {

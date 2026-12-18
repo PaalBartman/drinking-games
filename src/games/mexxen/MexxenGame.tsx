@@ -77,8 +77,8 @@ export function MexxenGame({ players }: GameProps) {
   return (
     <section className="screen">
       <h1 className="screen-title">{name}</h1>
-      <p className="status">{t.throwOf(Math.min(n + 1, state.maxThrows), state.maxThrows)}</p>
-      {state.turn === 0 && <p className="note">{t.firstSets}</p>}
+      <p className="status">{n === 0 ? t.upTo(state.maxThrows) : t.thrownOf(n, state.maxThrows)}</p>
+      <p className="note">{state.turn === 0 ? t.firstSets : t.maxSet(players[state.order[0]], state.maxThrows)}</p>
       <div className="stage">
         <div className="dice-row dice-big">
           {state.dice ? (
@@ -104,7 +104,7 @@ export function MexxenGame({ players }: GameProps) {
           </button>
         )}
         <button className="btn btn-primary" onClick={roll}>
-          {n > 0 ? t.throwAgain : t.throw}
+          {n === 0 ? t.throw : n === state.maxThrows - 1 ? t.lastThrow : t.throwAgain}
         </button>
       </div>
     </section>
