@@ -47,4 +47,10 @@ describe('players', () => {
     s.setItem('dg.players', '{"a":1}')
     expect(loadPlayers(s)).toEqual([])
   })
+
+  it('drops blank and duplicate names from tampered storage', () => {
+    const s = mem()
+    s.setItem('dg.players', '["Ann", "ann", "", "  ", "Bob"]')
+    expect(loadPlayers(s)).toEqual(['Ann', 'Bob'])
+  })
 })

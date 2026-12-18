@@ -27,7 +27,7 @@ export function loadPlayers(storage: KV): string[] {
   try {
     const data: unknown = JSON.parse(storage.getItem(KEY) ?? '[]')
     if (!Array.isArray(data) || !data.every((p) => typeof p === 'string')) return []
-    return data.slice(0, MAX_PLAYERS)
+    return data.reduce<string[]>(addPlayer, [])
   } catch {
     return []
   }
