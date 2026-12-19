@@ -7,6 +7,9 @@ export const t = {
   throwN: (n: number) => `Throw ${n} ${n === 1 ? 'die' : 'dice'}`,
   pick: 'Tap the dice to set aside',
   setAside: (n: number) => (n === 0 ? 'Pick at least one die' : `Set aside ${n}`),
+  setAsideThrow: (n: number, left: number) =>
+    n === 0 ? 'Pick at least one die' : left === 0 ? `Set aside ${n}` : left === 1 ? `Set aside ${n}, throw last die` : `Set aside ${n}, throw ${left}`,
+  lastDie: 'Last die!',
   under: (sum: number) => `${sum}. Short of 30.`,
   exact: (sum: number) => `Exactly ${sum}`,
   dive: (sum: number) => `${sum}. Duiken!`,

@@ -75,6 +75,21 @@ describe('game smoke tests', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Ann hands out 40 sips')
   })
 
+  it('Dertigen: set aside throws the rest at once; the last die is kept for you', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(Math, 'random').mockReturnValue(0.7) // every die shows 5
+    render(<DertigenGame players={players} onExit={() => {}} />)
+    await user.click(btn("I'm ready"))
+    await user.click(btn('Throw 6 dice'))
+    await user.click(screen.getAllByRole('button', { name: 'Die showing 5' })[0])
+    await user.click(btn('Set aside 1, throw 5'))
+    expect(screen.getAllByRole('button', { name: 'Die showing 5' })).toHaveLength(5)
+    for (const d of screen.getAllByRole('button', { name: 'Die showing 5' }).slice(0, 4)) await user.click(d)
+    await user.click(btn('Set aside 4, throw last die'))
+    expect(screen.getByText('Last die!')).toBeInTheDocument()
+    expect(screen.getByText('Exactly 30')).toBeInTheDocument()
+  })
+
   it('Dertigen: Stop right after going over 30, nobody drinks', async () => {
     const user = userEvent.setup()
     vi.spyOn(Math, 'random').mockReturnValue(0.99)

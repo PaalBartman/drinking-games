@@ -154,4 +154,13 @@ describe('dertigen rule options (standard = no extras)', () => {
     expect(r.outcome).toMatchObject({ kind: 'target', sips: 24, collected: 6 })
     expect(reduce(r, { type: 'next' }).rules).toBe(STANDARD)
   })
+
+  it('the last die is set aside automatically and the total shows', () => {
+    let s = play(init(P3), roll(5, 5, 5, 5, 5, 1), keep(0, 1, 2, 3, 4))
+    expect(s.needsRoll).toBe(true)
+    s = reduce(s, roll(5))
+    expect(s.keptValues).toEqual([5, 5, 5, 5, 5, 5])
+    expect(s.lastDie).toBe(5)
+    expect(s.outcome).toEqual({ kind: 'exact' })
+  })
 })

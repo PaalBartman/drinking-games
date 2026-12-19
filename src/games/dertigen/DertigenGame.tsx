@@ -5,7 +5,7 @@ import { PassPhone } from '../../shared/PassPhone'
 import { rollDice } from '../../shared/rng'
 import { s } from '../../shared/strings'
 import type { GameProps } from '../types'
-import { HOUSE, diceToRoll, init, reduce, sum } from './rules'
+import { DICE, HOUSE, diceToRoll, init, reduce, sum } from './rules'
 import type { Rules } from './rules'
 import { t } from './strings'
 
@@ -70,10 +70,13 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
               disabled={picked.length === 0}
               onClick={() => {
                 dispatch({ type: 'keep', indices: picked })
+                // Setting dice aside throws the rest straight away.
+                const left = DICE - state.keptValues.length - picked.length
+                if (left > 0) dispatch({ type: 'roll', dice: rollDice(left, Math.random) })
                 setPicked([])
               }}
             >
-              {t.setAside(picked.length)}
+              {t.setAsideThrow(picked.length, DICE - state.keptValues.length - picked.length)}
             </button>
           )}
         </div>
@@ -81,6 +84,13 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
     )
 
   const o = state.outcome
+  // Shown on the turn's result: the sixth die was thrown alone and set aside for you.
+  const lastDie = state.lastDie !== null && state.collected === 0 && state.rolled.length === 0 && (
+    <div className="last-die">
+      <span className="last-die-label">{t.lastDie}</span>
+      <Die value={state.lastDie} />
+    </div>
+  )
   const lastThrow = state.rolled.length > 0 && (
     <div className="dice-row dice-big">
       {state.rolled.map((d, i) => (
@@ -94,6 +104,7 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
       <section className="screen">
         <h1 className="screen-title">{name}</h1>
         <p className="status">{t.over(total)}</p>
+        {lastDie}
         <div className="target panel">
           <span className="target-label">{t.target}</span>
           <span className="target-num">{state.target}</span>
@@ -141,6 +152,7 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
     <section className="screen">
       <h1 className="screen-title">{name}</h1>
       {kept}
+      {lastDie}
       <p className="verdict">{o?.kind === 'exact' ? t.exact(total) : o?.kind === 'dive' ? t.dive(total) : t.under(total)}</p>
       {o?.kind === 'dive' ? (
         <div className="callout panel" role="status" aria-live="polite">

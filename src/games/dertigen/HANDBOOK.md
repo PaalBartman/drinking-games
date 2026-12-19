@@ -8,7 +8,7 @@ House rules as played in the Drinking Games app (checked 2026-12-18). Six dice, 
 ## Your turn
 1. Throw all 6 dice.
 2. After every throw, **set aside at least one die**. Throw the rest again.
-3. Keep going until all 6 dice are set aside (at most 6 throws).
+3. Keep going until all 6 dice are set aside (at most 6 throws). In the app, "Set aside" also throws the remaining dice, and the last die is set aside for you ("Last die!") so the total shows at once.
 4. Add up the 6 dice. The total is between 6 and 36.
 
 ## Who drinks

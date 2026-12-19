@@ -53,6 +53,8 @@ export type State = {
   poweredUp: boolean
   outcome: Outcome | null
   rules: Rules
+  /** The last die, thrown on its own and set aside automatically. */
+  lastDie: number | null
 }
 
 export type Action =
@@ -65,6 +67,7 @@ export function init(players: string[], turn = 0, rules: Rules = HOUSE): State {
   return {
     players,
     rules,
+    lastDie: null,
     turn,
     phase: 'collect',
     rolled: [],
@@ -119,7 +122,11 @@ export function reduce(s: State, a: Action): State {
     case 'roll': {
       if (s.phase === 'result' || !s.needsRoll) return s
       if (a.dice.length !== diceToRoll(s) || !a.dice.every(isDie)) return s
-      if (s.phase === 'collect') return { ...s, rolled: a.dice, needsRoll: false }
+      if (s.phase === 'collect') {
+        // The last die has no choice left: it is set aside at once and the total shows.
+        if (a.dice.length === 1) return finishCollect({ ...s, rolled: [], lastDie: a.dice[0], keptValues: [...s.keptValues, a.dice[0]], needsRoll: false })
+        return { ...s, rolled: a.dice, needsRoll: false }
+      }
       const target = s.target!
       const hits = a.dice.filter((d) => d === target).length
       const next = {

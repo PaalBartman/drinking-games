@@ -1129,3 +1129,17 @@ button.die {
   border-color: var(--yellow-rim);
   animation: deal 420ms var(--ease) backwards;
 }
+
+.last-die {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.last-die-label {
+  font-stretch: 75%;
+  font-weight: 850;
+  font-size: 26px;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
