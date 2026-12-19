@@ -55,11 +55,14 @@ export function MexxenGame({ players, rules = HOUSE }: GameProps) {
   const [round, setRound] = useState(0)
   const [ready, setReady] = useState('')
   const lastRoll = useRef(0)
+  // The die left on the table keeps its place: it must not tumble again as if it were thrown.
+  const [stayed, setStayed] = useState<number | null>(null)
   const roll = () => {
     // A double tap must not count as two throws.
     const now = Date.now()
     if (now - lastRoll.current < 600) return
     lastRoll.current = now
+    setStayed(state.held)
     dispatch({ type: 'roll', dice: rollDice(2, Math.random) as [number, number] })
   }
   const key = `${round}:${state.results.length}`
@@ -132,7 +135,7 @@ export function MexxenGame({ players, rules = HOUSE }: GameProps) {
           {state.dice ? (
             state.dice.map((d, i) => (
               <Die
-                key={`${n}-${i}`}
+                key={state.held === i || stayed === i ? `stay-${i}` : `${n}-${i}`}
                 value={d}
                 selected={state.held === i}
                 onToggle={canHold(state, i as 0 | 1) ? () => dispatch({ type: 'hold', index: i as 0 | 1 }) : undefined}
