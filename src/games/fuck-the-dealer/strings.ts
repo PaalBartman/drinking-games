@@ -11,6 +11,7 @@ export const t = {
   than: (card: string) => `than ${card}`,
   wrongStreak: (n: number, max: number) => `Wrong in a row: ${n}/${max}`,
   cardsLeft: (n: number) => `${n} ${n === 1 ? 'card' : 'cards'} left`,
+  tableLabel: (n: number) => `The table: ${n} ${n === 1 ? 'card' : 'cards'} played`,
   playedOf: (n: number) => `${n}/4`,
   valueLabel: (card: string, n: number) => `${card}, ${n} of 4 played`,
   kind: {

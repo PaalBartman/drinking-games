@@ -804,7 +804,7 @@ button.die {
 }
 
 .value {
-  min-height: 64px;
+  min-height: 52px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1071,4 +1071,61 @@ button.die {
   background: transparent;
   color: var(--cream-dim);
   min-height: 48px;
+}
+
+/* ---------- Fuck the Dealer: the table of played cards ---------- */
+
+.card-table {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px 6px;
+  padding: 12px 10px;
+  border-radius: var(--radius);
+  border: 2px solid var(--rim);
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgb(255 211 26 / 0.06) 0%, transparent 70%),
+    var(--steel-2);
+}
+
+.pile {
+  position: relative;
+  /* room for four cards fanned down */
+  height: calc(var(--mini-h) + 3 * var(--fan));
+  --mini-h: 44px;
+  --fan: 17px;
+}
+
+.pile-slot,
+.mini-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--mini-h);
+  border-radius: 7px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 3px 5px;
+  font-weight: 850;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.pile-slot {
+  top: 0;
+  border: 2px dashed var(--rim);
+  color: var(--rim);
+}
+
+.mini-card {
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid #d8cdb8;
+  box-shadow: 0 3px 6px -2px rgb(0 0 0 / 0.7);
+}
+
+.mini-card.is-last {
+  background: var(--yellow);
+  border-color: var(--yellow-rim);
+  animation: deal 420ms var(--ease) backwards;
 }

@@ -21,7 +21,7 @@ export function FtdGame({ players, onExit, rules = HOUSE }: GameProps) {
       <section className="screen">
         <h1 className="screen-title">{t.gameOver}</h1>
         <p className="lead">{t.gameOverLead}</p>
-        <Played state={state} />
+        <CardTable state={state} />
         <div className="bottom">
           <button className="btn btn-primary" onClick={onExit}>
             {t.home}
@@ -39,6 +39,7 @@ export function FtdGame({ players, onExit, rules = HOUSE }: GameProps) {
           <PlayingCard value={o.card} />
         </div>
         <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
+        <CardTable state={state} last={o.card} />
         {o.newDealer !== null && <p className="note note-strong">{t.newDealer(players[o.newDealer])}</p>}
         <div className="bottom">
           <button className="btn btn-primary" onClick={() => dispatch({ type: 'next' })}>
@@ -72,6 +73,7 @@ export function FtdGame({ players, onExit, rules = HOUSE }: GameProps) {
       ) : (
         <p className="lead">{t.guessFirst}</p>
       )}
+      <CardTable state={state} />
       <Played state={state} onGuess={(value) => dispatch({ type: 'guess', value })} />
       {state.phase === 'guess1' && <p className="note">{t.rules}</p>}
     </section>
@@ -94,8 +96,35 @@ function Played({ state, onGuess }: { state: State; onGuess?: (value: number) =>
             onClick={() => onGuess?.(v)}
           >
             <span className="value-rank">{s.card(v)}</span>
-            <span className="value-count">{t.playedOf(n)}</span>
           </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** The played cards, laid out on the table: one pile per rank, up to four cards each. */
+function CardTable({ state, last }: { state: State; last?: number }) {
+  return (
+    <div className="card-table" role="img" aria-label={t.tableLabel(52 - state.deck.length)}>
+      {valuesFor(state.rules).map((v) => {
+        const n = state.played[v]
+        return (
+          <div key={v} className={`pile${n === 0 ? ' is-empty' : ''}`}>
+            {n === 0 ? (
+              <span className="pile-slot">{s.card(v)}</span>
+            ) : (
+              Array.from({ length: n }, (_, i) => (
+                <span
+                  key={i}
+                  className={`mini-card${v === last && i === n - 1 ? ' is-last' : ''}`}
+                  style={{ top: `calc(${i} * var(--fan))` }}
+                >
+                  {s.card(v)}
+                </span>
+              ))
+            )}
+          </div>
         )
       })}
     </div>
