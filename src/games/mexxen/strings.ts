@@ -23,5 +23,5 @@ export const t = {
   noThrow: 'Tap Throw',
   holdHint: (keep: string) => (keep === 'any' ? 'Tap a die to leave it on the table' : 'Tap a 1 or 2 to leave it on the table'),
   holding: 'That die stays. Only the other one rolls',
-  holdUsedUp: 'You already kept a die this turn',
+  holdUsedUp: 'Each die can stay on the table only once per turn',
 }

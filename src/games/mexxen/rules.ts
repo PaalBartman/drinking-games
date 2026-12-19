@@ -63,7 +63,7 @@ export const OPTIONS: RuleOption[] = [
 
 /** Whether the die at this index may be left on the table now. */
 export const canHold = (s: State, i: 0 | 1) =>
-  s.phase === 'turn' && !!s.dice && !s.holdUsed && s.rules.keep !== 'off' && (s.rules.keep === 'any' || s.dice[i] <= 2)
+  s.phase === 'turn' && !!s.dice && !s.holdUsed[i] && s.rules.keep !== 'off' && (s.rules.keep === 'any' || s.dice[i] <= 2)
 
 export type Result = { seat: number; dice: [number, number]; score: number }
 export type Outcome = { losers: number[]; sips: number }
@@ -82,8 +82,8 @@ export type State = {
   knight: number | null
   /** What the last throw set off. */
   events: Event[]
-  /** A die may be left on the table only once per turn. */
-  holdUsed: boolean
+  /** Each die may be left on the table once per turn: [first die, second die]. */
+  holdUsed: [boolean, boolean]
   results: Result[]
   phase: 'turn' | 'roundOver'
   outcome: Outcome | null
@@ -112,7 +112,7 @@ export function init(players: string[], starter = 0, knight: number | null = nul
     held: null,
     knight,
     events: [],
-    holdUsed: false,
+    holdUsed: [false, false],
     results: [],
     phase: 'turn',
     outcome: null,
@@ -125,7 +125,7 @@ function endTurn(s: State): State {
   const dice = s.dice!
   const results = [...s.results, { seat: s.order[s.turn], dice, score: score(dice[0], dice[1]) }]
   const maxThrows = s.turn === 0 ? s.throwsThisTurn : s.maxThrows
-  const base = { ...s, results, maxThrows, throwsThisTurn: 0, dice: null, held: null, holdUsed: false, turn: s.turn + 1 }
+  const base = { ...s, results, maxThrows, throwsThisTurn: 0, dice: null, held: null, holdUsed: [false, false] as [boolean, boolean], turn: s.turn + 1 }
   if (base.turn < s.order.length) return base
   const low = Math.min(...results.map((r) => r.score))
   const losers = results.filter((r) => r.score === low).map((r) => r.seat).sort((a, b) => a - b)
@@ -155,7 +155,7 @@ export function reduce(s: State, a: Action): State {
           events.push({ kind: 'newKnight', seat })
         }
       }
-      const holdUsed = s.holdUsed || s.held !== null
+      const holdUsed: [boolean, boolean] = [s.holdUsed[0] || s.held === 0, s.holdUsed[1] || s.held === 1]
       // 31 doesn't count as a throw: hand out a sip and throw again.
       if (give) return { ...s, dice, held: null, holdUsed, knight, events }
       const next = { ...s, dice, held: null, holdUsed, knight, events, throwsThisTurn: s.throwsThisTurn + 1 }

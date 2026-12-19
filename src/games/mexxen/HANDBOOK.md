@@ -25,7 +25,8 @@ Order: 32 < 41 < … < 65 < 100 < 200 < … < 600 < MEXX!
 
 ## Leaving a die on the table
 - After a throw, you may leave a die showing **1 or 2** on the table; the next throw rolls only the other die. Other numbers can't stay.
-- **Once per turn.** Tap the kept die again before throwing to change your mind.
+- **Each die once per turn.** A die that stayed on the table can't stay again, but the other die can. Example: 1-3, leave the 1; next throw gives 1-1; now leave the new 1 and reroll the first one. But 4-1, leave the 1, then 5-1: the 1 already stayed and the 5 is too high, so no keeping.
+- Tap the kept die again before throwing to change your mind.
 
 ## 31: hand out a sip
 - Throw 31: give 1 sip to another player.

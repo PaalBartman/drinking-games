@@ -141,7 +141,7 @@ describe('mexxen hold one die', () => {
   it('a die can be left on the table only once per turn (41 keep 1, then 51: no keeping again)', () => {
     let s = play(init(P3), roll(4, 1), hold(1), roll(5, 6))
     expect(s.dice).toEqual([5, 1])
-    expect(s.holdUsed).toBe(true)
+    expect(s.holdUsed).toEqual([false, true])
     expect(reduce(s, hold(1))).toBe(s)
     s = play(s, roll(6, 6))
     expect(s.results[0].dice).toEqual([6, 6]) // both dice roll on the last throw
@@ -180,5 +180,17 @@ describe('mexxen rule options', () => {
     expect(r.outcome).toEqual({ losers: [1], sips: 3 })
     expect(r.rules.baseSips).toBe(3)
     expect(reduce(r, { type: 'nextRound' }).rules.baseSips).toBe(3)
+  })
+
+  const hold = (index: 0 | 1): Action => ({ type: 'hold', index })
+
+  it('each die can be kept once: 13 keep the 1, throw a 1, then keep that other 1 and reroll the first', () => {
+    let s = play(init(P3), roll(1, 3), hold(0), roll(6, 1))
+    expect(s.dice).toEqual([1, 1])
+    expect(reduce(s, hold(0))).toBe(s) // the first 1 was already kept
+    s = reduce(s, hold(1))
+    expect(s.held).toBe(1)
+    s = reduce(s, roll(2, 4))
+    expect(s.results[0]).toMatchObject({ dice: [2, 1], score: MEX })
   })
 })

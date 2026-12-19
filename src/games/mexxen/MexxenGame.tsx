@@ -145,7 +145,11 @@ export function MexxenGame({ players, rules = HOUSE }: GameProps) {
         {state.dice && <p className="big-label">{label(score(...state.dice))}</p>}
         {state.dice && <Events events={state.events} players={players} />}
         {state.dice && state.rules.keep !== 'off' && (
-          <p className="note">{state.holdUsed ? t.holdUsedUp : state.held === null ? t.holdHint(state.rules.keep) : t.holding}</p>
+          <p className="note">{state.held !== null
+              ? t.holding
+              : state.holdUsed.some(Boolean) && !canHold(state, 0) && !canHold(state, 1)
+                ? t.holdUsedUp
+                : t.holdHint(state.rules.keep)}</p>
         )}
       </div>
       <div className="bottom">
