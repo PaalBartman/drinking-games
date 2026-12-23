@@ -1134,3 +1134,89 @@ button.die {
   text-transform: uppercase;
   color: var(--yellow);
 }
+
+/* ---------- Sip counter ---------- */
+
+.bar-buttons,
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-row .btn {
+  flex: 1;
+}
+
+.tally {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--steel);
+}
+
+.lucky {
+  font-stretch: 75%;
+  font-weight: 850;
+  font-size: 28px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.split li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius);
+  background: var(--steel-2);
+}
+
+.split .icon-btn {
+  flex: none;
+  font-weight: 800;
+}
+
+.split-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-stretch: 85%;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.split-num {
+  min-width: 2ch;
+  text-align: right;
+  font-stretch: 75%;
+  font-weight: 850;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.split-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.split-names .btn {
+  flex: 1 1 40%;
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Cream on yellow can't be read. */
+.callout .note-strong {
+  color: var(--ink-soft);
+}

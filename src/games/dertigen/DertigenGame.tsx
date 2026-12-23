@@ -3,10 +3,13 @@ import { Die } from '../../shared/Die'
 import { DrinkCallout } from '../../shared/DrinkCallout'
 import { PassPhone } from '../../shared/PassPhone'
 import { rollDice } from '../../shared/rng'
+import { useSips } from '../../shared/sips'
+import type { Drink } from '../../shared/sips'
+import { SplitSips } from '../../shared/SplitSips'
 import { s } from '../../shared/strings'
 import type { GameProps } from '../types'
 import { DICE, HOUSE, diceToRoll, init, reduce, sum } from './rules'
-import type { Rules } from './rules'
+import type { Action, Rules } from './rules'
 import { t } from './strings'
 
 export function DertigenGame({ players, rules = HOUSE }: GameProps) {
@@ -14,12 +17,21 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
   const [turnNo, setTurnNo] = useState(0)
   const [ready, setReady] = useState(-1)
   const [picked, setPicked] = useState<number[]>([])
+  const [handed, setHanded] = useState<Drink[] | null>(null)
+  const sips = useSips()
   const name = players[state.turn]
   const nextName = players[(state.turn + 1) % players.length]
   const total = sum(state.keptValues)
-  const roll = () => dispatch({ type: 'roll', dice: rollDice(diceToRoll(state), Math.random) })
+  /** Plays the actions of one tap and counts the sips when they end the turn. */
+  const play = (...actions: Action[]) => {
+    actions.forEach(dispatch)
+    const o = actions.reduce(reduce, state).outcome
+    if (o && 'drinker' in o) sips?.record([{ name: players[o.drinker], sips: o.sips }])
+  }
+  const roll = () => play({ type: 'roll', dice: rollDice(diceToRoll(state), Math.random) })
   const next = () => {
     dispatch({ type: 'next' })
+    setHanded(null)
     setTurnNo(turnNo + 1)
   }
 
@@ -69,10 +81,11 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
               className="btn btn-primary"
               disabled={picked.length === 0}
               onClick={() => {
-                dispatch({ type: 'keep', indices: picked })
                 // Setting dice aside throws the rest straight away.
                 const left = DICE - state.keptValues.length - picked.length
-                if (left > 0) dispatch({ type: 'roll', dice: rollDice(left, Math.random) })
+                const keep: Action = { type: 'keep', indices: picked }
+                if (left > 0) play(keep, { type: 'roll', dice: rollDice(left, Math.random) })
+                else play(keep)
                 setPicked([])
               }}
             >
@@ -138,7 +151,7 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
                 {state.rules.stop ? t.continueHunt(diceToRoll(state)) : t.throwN(diceToRoll(state))}
               </button>
               {state.rules.stop && (
-                <button className="btn" onClick={() => dispatch({ type: 'stop' })}>
+                <button className="btn" onClick={() => play({ type: 'stop' })}>
                   {t.stopHunt}
                 </button>
               )}
@@ -158,6 +171,7 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
         <div className="callout panel" role="status" aria-live="polite">
           <p className="callout-text">{t.diveGive(players[o.giver], o.sips)}</p>
           <p className="note-strong">{t.diveRule(total, o.sips)}</p>
+          {handed && <p className="callout-text">{handed.map((d) => s.drinks([d.name], d.sips)).join(', ')}</p>}
         </div>
       ) : o?.kind === 'under' ? (
         <DrinkCallout names={[players[o.drinker]]} sips={o.sips} />
@@ -166,11 +180,22 @@ export function DertigenGame({ players, rules = HOUSE }: GameProps) {
           <p className="callout-text">{s.nobodyDrinks}</p>
         </div>
       )}
-      <div className="bottom">
-        <button className="btn btn-primary" onClick={next}>
-          {t.nextTurn}
-        </button>
-      </div>
+      {o?.kind === 'dive' && !handed ? (
+        <SplitSips
+          sips={o.sips}
+          to={players.filter((_, i) => i !== o.giver)}
+          onDone={(drinks) => {
+            setHanded(drinks.filter((d) => d.sips > 0))
+            sips?.record(drinks)
+          }}
+        />
+      ) : (
+        <div className="bottom">
+          <button className="btn btn-primary" onClick={next}>
+            {t.nextTurn}
+          </button>
+        </div>
+      )}
     </section>
   )
 }

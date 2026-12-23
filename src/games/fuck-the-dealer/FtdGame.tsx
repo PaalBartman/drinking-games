@@ -4,6 +4,7 @@ import { Icon } from '../../shared/Icon'
 import { PassPhone } from '../../shared/PassPhone'
 import { PlayingCard } from '../../shared/PlayingCard'
 import { makeDeck, shuffle } from '../../shared/rng'
+import { useSips } from '../../shared/sips'
 import { s } from '../../shared/strings'
 import type { GameProps } from '../types'
 import { HOUSE, init, reduce, valuesFor } from './rules'
@@ -14,6 +15,13 @@ import { t } from './strings'
 export function FtdGame({ players, onExit, rules = HOUSE }: GameProps) {
   const [state, dispatch] = useReducer(reduce, players, (p) => init(p, shuffle(makeDeck(), Math.random), rules as Rules))
   const [ready, setReady] = useState(-1)
+  const sips = useSips()
+  const guess = (value: number) => {
+    const next = reduce(state, { type: 'guess', value })
+    dispatch({ type: 'guess', value })
+    const o = next.outcome
+    if (next.phase === 'result' && o) sips?.record([{ name: players[o.drinker], sips: o.sips }])
+  }
   const dealer = players[state.dealer]
 
   if (state.phase === 'over')
@@ -74,7 +82,7 @@ export function FtdGame({ players, onExit, rules = HOUSE }: GameProps) {
         <p className="lead">{t.guessFirst}</p>
       )}
       <CardTable state={state} />
-      <Played state={state} onGuess={(value) => dispatch({ type: 'guess', value })} />
+      <Played state={state} onGuess={guess} />
       {state.phase === 'guess1' && <p className="note">{t.rules}</p>}
     </section>
   )
