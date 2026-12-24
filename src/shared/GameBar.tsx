@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSips } from './sips'
 import { s } from './strings'
 
 /**
@@ -12,6 +13,7 @@ type Props = { title: string; started: boolean; onHome: () => void }
 
 export function GameBar({ title, started, onHome }: Props) {
   const [asking, setAsking] = useState(false)
+  const sips = useSips()
   const confirm = CONFIRM_WHEN === 'started' ? started : !started
   return (
     <header className="game-bar">
@@ -27,9 +29,16 @@ export function GameBar({ title, started, onHome }: Props) {
           </button>
         </div>
       ) : (
-        <button className="quit" onClick={() => (confirm ? setAsking(true) : onHome())}>
-          {s.home}
-        </button>
+        <div className="bar-buttons">
+          {sips && (
+            <button className="quit" onClick={sips.openTally}>
+              {s.sipsButton}
+            </button>
+          )}
+          <button className="quit" onClick={() => (confirm ? setAsking(true) : onHome())}>
+            {s.home}
+          </button>
+        </div>
       )}
     </header>
   )

@@ -1,7 +1,9 @@
+import { useSips } from '../shared/sips'
 import { s } from '../shared/strings'
 import { games } from './registry'
 
 export function Home({ playerCount, onPick, onPlayers }: { playerCount: number; onPick: (id: string) => void; onPlayers: () => void }) {
+  const sips = useSips()
   return (
     <section className="home">
       <h1 className="app-title">{s.appName}</h1>
@@ -21,6 +23,11 @@ export function Home({ playerCount, onPick, onPlayers }: { playerCount: number; 
         ))}
       </ul>
       <div className="bottom">
+        {sips && (
+          <button className="btn" onClick={sips.openTally}>
+            {s.sipsTonight}
+          </button>
+        )}
         <button className="btn" onClick={onPlayers}>
           {s.players(playerCount)}
         </button>

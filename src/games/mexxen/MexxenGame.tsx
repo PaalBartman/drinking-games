@@ -2,11 +2,14 @@ import { useReducer, useRef, useState } from 'react'
 import { Die } from '../../shared/Die'
 import { DrinkCallout } from '../../shared/DrinkCallout'
 import { PassPhone } from '../../shared/PassPhone'
+import { useSips } from '../../shared/sips'
+import type { Drink } from '../../shared/sips'
+import { SplitSips } from '../../shared/SplitSips'
 import { s as shared } from '../../shared/strings'
 import { rollDice } from '../../shared/rng'
 import type { GameProps } from '../types'
 import { HOUSE, MEX, SIP, canHold, init, label, reduce, score } from './rules'
-import type { Event, Rules } from './rules'
+import type { Action, Event, Rules } from './rules'
 import { t } from './strings'
 
 /** What the last throw set off: 31, doubles and the knight. */
@@ -36,6 +39,15 @@ function Events({ events, players, compact = false }: { events: Event[]; players
   })
 }
 
+/** Who drinks right away because of a throw. A 31 is not here: its thrower picks who drinks. */
+function drinksOf(events: Event[], players: string[]): Drink[] {
+  return events.flatMap((e) => {
+    if (e.kind === 'knightDrinks') return [{ name: players[e.knight], sips: SIP }]
+    if (e.kind === 'allButKnight') return players.filter((_, seat) => seat !== e.knight).map((name) => ({ name, sips: SIP }))
+    return []
+  })
+}
+
 /** One line per event, for the pass screen. */
 function eventText(e: Event, players: string[]): string {
   switch (e.kind) {
@@ -57,13 +69,25 @@ export function MexxenGame({ players, rules = HOUSE }: GameProps) {
   const lastRoll = useRef(0)
   // The die left on the table keeps its place: it must not tumble again as if it were thrown.
   const [stayed, setStayed] = useState<number | null>(null)
+  const sips = useSips()
+  // A 31: waiting for a name, then who got the sip.
+  const [give, setGive] = useState<'pick' | { to: string } | null>(null)
+  /** Plays a throw or a stop, and counts the sips it leads to. */
+  const play = (action: Action) => {
+    const next = reduce(state, action)
+    dispatch(action)
+    const events = action.type === 'roll' ? next.events : []
+    setGive(events.some((e) => e.kind === 'give') ? 'pick' : null)
+    const o = next.outcome
+    sips?.record([...drinksOf(events, players), ...(o ? o.losers.map((i) => ({ name: players[i], sips: o.sips })) : [])])
+  }
   const roll = () => {
     // A double tap must not count as two throws.
     const now = Date.now()
     if (now - lastRoll.current < 600) return
     lastRoll.current = now
     setStayed(state.held)
-    dispatch({ type: 'roll', dice: rollDice(2, Math.random) as [number, number] })
+    play({ type: 'roll', dice: rollDice(2, Math.random) as [number, number] })
   }
   const key = `${round}:${state.results.length}`
   const last = state.results[state.results.length - 1]
@@ -155,13 +179,24 @@ export function MexxenGame({ players, rules = HOUSE }: GameProps) {
                 : t.holdHint(state.rules.keep)}</p>
         )}
       </div>
+      {give === 'pick' && (
+        <SplitSips
+          sips={SIP}
+          to={players.filter((p) => p !== name)}
+          onDone={(drinks) => {
+            setGive({ to: drinks[0].name })
+            sips?.record(drinks)
+          }}
+        />
+      )}
+      {give !== null && give !== 'pick' && <DrinkCallout names={[give.to]} sips={SIP} />}
       <div className="bottom">
-        {n > 0 && (
-          <button className="btn" onClick={() => dispatch({ type: 'stop' })}>
+        {n > 0 && give === null && (
+          <button className="btn" onClick={() => play({ type: 'stop' })}>
             {t.stop}
           </button>
         )}
-        <button className="btn btn-primary" onClick={roll}>
+        <button className="btn btn-primary" disabled={give === 'pick'} onClick={roll}>
           {n === 0 ? t.throw : n === state.maxThrows - 1 ? t.lastThrow : t.throwAgain}
         </button>
       </div>

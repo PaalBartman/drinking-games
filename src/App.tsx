@@ -5,6 +5,9 @@ import { findGame } from './games/registry'
 import { PlayerSetup } from './shared/PlayerSetup'
 import { RulesScreen } from './shared/RulesScreen'
 import type { RuleSet } from './shared/rules'
+import { SipsContext, loadLog, merge, saveLog } from './shared/sips'
+import type { Entry, Sips } from './shared/sips'
+import { Tally } from './shared/Tally'
 import { MIN_PLAYERS, loadPlayers } from './shared/players'
 
 type Screen = { kind: 'home' } | { kind: 'setup'; then?: string } | { kind: 'game'; id: string }
@@ -16,7 +19,51 @@ function parse(hash: string): Screen {
   return { kind: 'home' }
 }
 
+const tallyOpen = () => history.state?.tally === true
+
+/** The sip counter around everything: it runs across games, and the tally opens over any screen. */
 export default function App() {
+  const [log, setLog] = useState(() => loadLog(localStorage))
+  const [open, setOpen] = useState(tallyOpen)
+
+  // The tally is a step in the history, so the phone's Back closes it and not the game under it.
+  useEffect(() => {
+    const onPop = () => setOpen(tallyOpen())
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
+  }, [])
+
+  const save = (next: Entry[]) => {
+    setLog(next)
+    saveLog(localStorage, next)
+  }
+  const record: Sips['record'] = (drinks) => {
+    const entry = merge(drinks)
+    if (entry.length) save([...log, entry])
+  }
+  const openTally = () => {
+    history.pushState({ tally: true }, '')
+    setOpen(true)
+  }
+  return (
+    <SipsContext value={{ log, record, openTally }}>
+      <div inert={open}>
+        <Screens />
+      </div>
+      {open && (
+        <Tally
+          players={loadPlayers(localStorage)}
+          log={log}
+          onUndo={() => save(log.slice(0, -1))}
+          onNewNight={() => save([])}
+          onClose={() => history.back()}
+        />
+      )}
+    </SipsContext>
+  )
+}
+
+function Screens() {
   const [hash, setHash] = useState(location.hash)
   const [players, setPlayers] = useState(() => loadPlayers(localStorage))
   // The rules picked for the game being played; asked again every time a game starts.
